@@ -37,7 +37,6 @@
 #include "utils/format/containers.ipp"
 #include "utils/format/macros.hpp"
 #include "utils/fs/path.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/sanity.hpp"
 #include "utils/text/operations.ipp"
 
@@ -47,7 +46,7 @@ namespace text = utils::text;
 using utils::none;
 
 /// Internal implementation of a test_program.
-struct model::test_program::impl : utils::noncopyable {
+struct model::test_program::impl {
     /// Name of the test program interface.
     std::string interface_name;
 
@@ -114,6 +113,11 @@ struct model::test_program::impl : utils::noncopyable {
         }
         INV(test_cases.size() == test_cases_.size());
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructs a new test program.
@@ -305,7 +309,7 @@ model::operator<<(std::ostream& output, const test_program& object)
 }
 
 /// Internal implementation of the test_program_builder class.
-struct model::test_program_builder::impl : utils::noncopyable {
+struct model::test_program_builder::impl {
     /// Partially-constructed program with only the required properties.
     model::test_program prototype;
 
@@ -328,6 +332,11 @@ struct model::test_program_builder::impl : utils::noncopyable {
         built(false)
     {
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructs a new builder with non-optional values.

@@ -46,9 +46,6 @@ namespace config = utils::config;
 namespace fs = utils::fs;
 namespace passwd = utils::passwd;
 
-using utils::none;
-using utils::optional;
-
 namespace {
 
 /// Replaces the system user database with a fake one for testing purposes.

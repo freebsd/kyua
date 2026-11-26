@@ -38,7 +38,6 @@ extern "C" {
 
 #include "utils/defs.hpp"
 #include "utils/format/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/sanity.hpp"
 #include "utils/text/exceptions.hpp"
 
@@ -72,7 +71,7 @@ throw_regex_error(const int error, const ::regex_t* preg,
 } // anonymous namespace
 
 /// Internal implementation for regex_matches.
-struct utils::text::regex_matches::impl : utils::noncopyable {
+struct utils::text::regex_matches::impl {
     /// String on which we are matching.
     ///
     /// In theory, we could take a reference here instead of a copy, and make
@@ -112,9 +111,12 @@ struct utils::text::regex_matches::impl : utils::noncopyable {
     }
 
     /// Destructor.
-    ~impl(void)
-    {
-    }
+    ~impl(void) = default;
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.
@@ -178,7 +180,7 @@ text::regex_matches::operator bool(void) const
 }
 
 /// Internal implementation for regex.
-struct utils::text::regex::impl : utils::noncopyable {
+struct utils::text::regex::impl {
     /// Native regular expression representation.
     ::regex_t _preg;
 
@@ -213,6 +215,11 @@ struct utils::text::regex::impl : utils::noncopyable {
     {
         ::regfree(&_preg);
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.

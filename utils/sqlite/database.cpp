@@ -38,7 +38,6 @@ extern "C" {
 #include "utils/format/macros.hpp"
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/optional.ipp"
 #include "utils/sanity.hpp"
 #include "utils/sqlite/exceptions.hpp"
@@ -52,7 +51,7 @@ using utils::none;
 using utils::optional;
 
 /// Internal implementation for sqlite::database.
-struct utils::sqlite::database::impl : utils::noncopyable {
+struct utils::sqlite::database::impl {
     /// Path to the database as seen at construction time.
     optional<fs::path> db_filename;
 
@@ -132,6 +131,11 @@ struct utils::sqlite::database::impl : utils::noncopyable {
         PRE(error == SQLITE_OK);
         db = NULL;
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Initializes the SQLite database.
@@ -146,7 +150,8 @@ struct utils::sqlite::database::impl : utils::noncopyable {
 /// \param owned_ Whether this instance will own the pointer or not.
 sqlite::database::database(const utils::optional<utils::fs::path>& db_filename_,
                            void* db_, const bool owned_) :
-    _pimpl(std::make_shared<impl>(db_filename_, static_cast<::sqlite3*>(db_), owned_))
+    _pimpl(std::make_shared<impl>(db_filename_, static_cast<::sqlite3*>(db_),
+                                  owned_))
 {
 }
 
