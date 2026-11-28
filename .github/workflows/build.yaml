@@ -350,8 +350,7 @@ jobs:
                     # time when cutting past releases, and am technically the
                     # sole active maintainer of these projects (for better or
                     # worse *sigh*).
-                    - release: 14.5
-                      toolchain:
+                    - toolchain:
                           compiler: clang-22
                           bindir: /usr/local/bin
                           ar: llvm-ar22
@@ -375,31 +374,6 @@ jobs:
                           - sqlite3
                           - sudo
                       build-dependencies-from-source: true
-                    - release: 15.1
-                      toolchain:
-                          compiler: clang-22
-                          bindir: /usr/local/bin
-                          ar: llvm-ar22
-                          cc: clang22
-                          cpp: clang-cpp22
-                          cxx: clang++22
-                          nm: llvm-nm22
-                          objdump: llvm-objdump22
-                          ranlib: llvm-ranlib22
-                          strip: llvm-strip22
-                      build-dependencies-from-source: true
-                      pkgs:
-                          - autoconf
-                          - automake
-                          - doxygen
-                          - git
-                          - libtool
-                          - llvm22
-                          - lua55
-                          - m4
-                          - pkgconf
-                          - sqlite3
-                          - sudo
                 release:
                     - 14.5
                     - 15.1
