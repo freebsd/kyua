@@ -2,8 +2,12 @@
 name: C/C++ format check (clang-format)
 "on":
     pull_request:
-        branches: master
     push:
+        branches-ignore:
+            - master
+        tags-ignore:
+            # Don't run the check on release tags.
+            - 'atf-*'
     workflow_dispatch:
 
 permissions:
