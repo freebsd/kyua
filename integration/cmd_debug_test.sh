@@ -378,7 +378,7 @@ EOF
 
     # NOLINTBEGIN
     cat >expout <<EOF
-crash_on_list:__test_cases_list__  ->  broken: Invalid header for test case list; expecting Content-Type for application/X-atf-tp version 1, got ''
+crash_on_list:__test_cases_list__  ->  broken: Invalid header for test case list; expecting 'Content-Type: application/X-atf-tp; version="<number>"'; got ''
 EOF
     # NOLINTEND
     atf_check -s exit:1 -o file:expout -e empty kyua debug \
