@@ -4,7 +4,7 @@
 #
 # SPDX-License-Identifier: BSD-2-Clause
 
-# Step 0.a: build and install ATF.
+# Step 0: build and install ATF/Kyua/Lutok with dev mode off.
 
 set -eux
 
@@ -17,8 +17,8 @@ fi
 # shellcheck disable=SC2086
 autoreconf ${autoreconf_args}
 
-# Don't enable dev mode.
-f="--disable-developer --prefix=${PREFIX} $@"
+# Don't enable dev mode/build the tests.
+f="--disable-atf --disable-developer --prefix=${PREFIX} $@"
 # shellcheck disable=SC2086
 if ! ./configure ${f}; then
     cat config.log || true
@@ -28,5 +28,6 @@ fi
 make all
 make install
 make clean
+make distclean
 
 # vim: syntax=sh:expandtab:shiftwidth=4:softtabstop=4
