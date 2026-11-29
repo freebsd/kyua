@@ -137,6 +137,12 @@ ATF_CHECK_SH([>= 0.22])
 PKG_CHECK_MODULES([LUTOK], [lutok >= 0.5],
                   [],
                   AC_MSG_ERROR([lutok (0.5 or newer) is required]))
+
+dnl lutok 0.7.1 merged `lutok/state.hpp` and `lutok/state.ipp`.
+AC_LANG_PUSH([C++])
+AC_CHECK_HEADERS_ONCE([lutok/state.ipp])
+AC_LANG_POP([C++])
+
 PKG_CHECK_MODULES([SQLITE3], [sqlite3 >= 3.6.22],
                   [],
                   AC_MSG_ERROR([sqlite3 (3.6.22 or newer) is required]))
