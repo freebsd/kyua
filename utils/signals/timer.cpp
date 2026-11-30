@@ -259,19 +259,38 @@ public:
 
     /// Unprograms all timers.
     ///
-    /// This clears the global system timer and unsets the SIGALRM handler.
+    /// Discard pending alarms and restore the original timer and handler
     ~global_state(void)
     {
         signals::interrupts_inhibiter inhibiter;
 
         LD("Unprogramming all timers");
 
-        if (::setitimer(ITIMER_REAL, &_old_timeval, NULL) == -1) {
-            UNREACHABLE_MSG("Failed to restore original timer");
+        // Stop generating alarms before discarding any pending delivery
+        const ::itimerval disabled_timer = {};
+        if (::setitimer(ITIMER_REAL, &disabled_timer, NULL) == -1) {
+            UNREACHABLE_MSG("Failed to disable system timer");
+        }
+
+        // We suppose that we exclusively own SIGALRM while Kyua is active.
+        // Setting SIG_IGN discards pending alarms, including any from
+        // sources behind Kyua, so they cannot be delivered to the previous
+        // handler when signals are unlocked.
+        struct ::sigaction ignored_action = {};
+        ignored_action.sa_handler = SIG_IGN;
+        sigemptyset(&ignored_action.sa_mask);
+        if (::sigaction(SIGALRM, &ignored_action, NULL) == -1) {
+            UNREACHABLE_MSG("Failed to discard pending alarms");
         }
 
         _sigalrm_programmer->unprogram();
         _sigalrm_programmer.reset();
+
+        // Restore the handler first so alarms from the original timer are not
+        // discarded while SIG_IGN is installed.
+        if (::setitimer(ITIMER_REAL, &_old_timeval, NULL) == -1) {
+            UNREACHABLE_MSG("Failed to restore original timer");
+        }
     }
 
     /// Programs a new timer, possibly adjusting the global system timer.
