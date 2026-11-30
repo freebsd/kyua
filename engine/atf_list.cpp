@@ -97,7 +97,7 @@ parse_properties(std::istream& input)
 static void
 parse_metadata_property(model::metadata_builder& mdbuilder,
                         const std::string& name, const std::string& value,
-                        int /* atf_metadata_version */)
+                        int atf_metadata_version)
 {
     bool valid_property = true;
 
@@ -139,7 +139,13 @@ parse_metadata_property(model::metadata_builder& mdbuilder,
     } else if (name.length() > 2 && name.substr(0, 2) == "X-") {
         mdbuilder.add_custom(name.substr(2), value);
     } else {
-        valid_property = false;
+        if (2 <= atf_metadata_version) {
+            if (name == "require.features") {
+                mdbuilder.set_string("required_features", value);
+            } else {
+                valid_property = false;
+            }
+        }
     }
     if (!valid_property) {
         throw engine::format_error(
