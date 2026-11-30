@@ -64,7 +64,9 @@ ATF_TEST_CASE_BODY(parse_atf_metadata__override_all)
     properties["require.arch"] = "i386 x86_64";
     properties["require.config"] = "var1 var2 var3";
     properties["require.diskspace"] = "10g";
+    properties["require.features"] = "foo bar";
     properties["require.files"] = "/file1 /dir/file2";
+    properties["require.kmods"] = "baz zab";
     properties["require.machine"] = "amd64";
     properties["require.memory"] = "1m";
     properties["require.progs"] = "/bin/ls svn";
@@ -86,8 +88,12 @@ ATF_TEST_CASE_BODY(parse_atf_metadata__override_all)
             .add_required_config("var1")
             .add_required_config("var2")
             .add_required_config("var3")
+            .add_required_feature("foo")
+            .add_required_feature("bar")
             .add_required_file(fs::path("/file1"))
             .add_required_file(fs::path("/dir/file2"))
+            .add_required_kmod("baz")
+            .add_required_kmod("zab")
             .add_required_program(fs::path("/bin/ls"))
             .add_required_program(fs::path("svn"))
             .set_description("Some text")
