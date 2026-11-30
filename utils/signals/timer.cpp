@@ -258,19 +258,39 @@ public:
 
     /// Unprograms all timers.
     ///
-    /// This clears the global system timer and unsets the SIGALRM handler.
+    /// Discards any pending SIGALRM and restores the previous signal handler
+    /// and interval timer.
     ~global_state(void)
     {
         signals::interrupts_inhibiter inhibiter;
 
         LD("Unprogramming all timers");
 
+        // Disable ITIMER_REAL before discarding any pending SIGALRM.
+        const ::itimerval disabled_timer = {};
+        if (::setitimer(ITIMER_REAL, &disabled_timer, NULL) == -1) {
+            UNREACHABLE_MSG("Failed to disable system timer");
+        }
+
+        // Issue #309: temporarily ignore SIGALRMs process-wide.
+        //
+        // This prevents the process from being errantly signaled when
+        // restoring the original (pre-`global_state`) signal handler.
+        struct ::sigaction ignored_action = {};
+        ignored_action.sa_handler = SIG_IGN;
+        sigemptyset(&ignored_action.sa_mask);
+        if (::sigaction(SIGALRM, &ignored_action, NULL) == -1) {
+            UNREACHABLE_MSG("Failed to discard pending alarms");
+        }
+
+        // Restore the previous handler before rearming the original timer
+        // to avoid discarding its signals.
+        _sigalrm_programmer->unprogram();
+        _sigalrm_programmer.reset();
+
         if (::setitimer(ITIMER_REAL, &_old_timeval, NULL) == -1) {
             UNREACHABLE_MSG("Failed to restore original timer");
         }
-
-        _sigalrm_programmer->unprogram();
-        _sigalrm_programmer.reset();
     }
 
     /// Programs a new timer, possibly adjusting the global system timer.
