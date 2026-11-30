@@ -72,6 +72,7 @@ public:
     bool is_exclusive(void) const;
     const strings_set& required_configs(void) const;
     const utils::units::bytes& required_disk_space(void) const;
+    const strings_set& required_features(void) const;
     const paths_set& required_files(void) const;
     const strings_set& required_kmods(void) const;
     const utils::units::bytes& required_memory(void) const;
@@ -103,7 +104,9 @@ public:
     metadata_builder& add_allowed_platform(const std::string&);
     metadata_builder& add_custom(const std::string&, const std::string&);
     metadata_builder& add_required_config(const std::string&);
+    metadata_builder& add_required_feature(const std::string&);
     metadata_builder& add_required_file(const utils::fs::path&);
+    metadata_builder& add_required_kmod(const std::string&);
     metadata_builder& add_required_program(const utils::fs::path&);
 
     metadata_builder& set_allowed_architectures(const strings_set&);
@@ -116,6 +119,7 @@ public:
     metadata_builder& set_is_exclusive(const bool);
     metadata_builder& set_required_configs(const strings_set&);
     metadata_builder& set_required_disk_space(const utils::units::bytes&);
+    metadata_builder& set_required_features(const strings_set&);
     metadata_builder& set_required_files(const paths_set&);
     metadata_builder& set_required_kmods(const strings_set&);
     metadata_builder& set_required_memory(const utils::units::bytes&);
