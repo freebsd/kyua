@@ -22,7 +22,7 @@
 #
 env:
     ATF_REPO: freebsd/atf
-    ATF_REF: atf-0.26.1
+    ATF_REF: atf-0.27.0
     LUTOK_REPO: freebsd/lutok
     LUTOK_REF: lutok-0.7.1
 
