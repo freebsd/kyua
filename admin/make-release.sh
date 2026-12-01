@@ -5,7 +5,7 @@
 # Example:
 # 	./admin/make-release.sh kyua-0.13
 
-readonly REPO=freebsd/kyua
+: "${REPO=freebsd/kyua}"
 
 set -eux
 
