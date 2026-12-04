@@ -72,6 +72,7 @@ jobs:
                     # logic.
                     - ubuntu-24.04
                     - ubuntu-26.04
+                mode: [plain, sanitized]
                 include:
                     # Use Homebrew LLVM 22+ for the ASan initialization fix on
                     # macOS: https://github.com/llvm/llvm-project/pull/192082 .
@@ -147,21 +148,26 @@ jobs:
                           - autoconf
                           - automake
                           - clang-22
+                          - libclang-rt-22-dev  # sanitizer libs
                           - doxygen
                           - graphviz
                           - libtool
+                          - llvm-22
                           - lua5.4
                           - liblua5.4-dev
                           - pkgconf
                           - libsqlite3-dev
                       build-dependencies-from-source: true
                       run_coredump_tests: true
-                sanitize:
-                    - []
-                    # TODO(ngie,77): tests currently fail when these options
-                    #                are enabled.
-                    # - ["asan", "lsan"]
-                    - ["ubsan"]
+                    - mode: plain
+                      sanitize: []
+                    - mode: sanitized
+                      sanitize: ["asan", "lsan", "ubsan"]
+                    # TODO(393,394): temporarily disable ASan/LSan on macOS.
+                    # Keep this override after the common sanitized settings.
+                    - os: macos-latest
+                      mode: sanitized
+                      sanitize: ["ubsan"]
 
         steps:
             - name: Install base dependencies (macOS)
@@ -242,6 +248,13 @@ jobs:
                       test "${d}" = "${PROJECT_SRCDIR}" || rm -Rf "${d}"
                   done
 
+            - name: Allow GCC sanitizer maybe-uninitialized warnings
+              if: startsWith(matrix.toolchain.compiler, 'gcc-') && join(matrix.sanitize, ' ') != ''
+              run: |
+                  # GCC sanitizer instrumentation cause false positives in warnings.
+                  # See https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html
+                  echo "CXXFLAGS=${CXXFLAGS:--g -O2} -Wno-error=maybe-uninitialized" >> "$GITHUB_ENV"
+
             - name: Configure
               timeout-minutes: 10
               run: |
@@ -267,7 +280,7 @@ jobs:
 
                   # export AS_ROOT=yes
                   # export UNPRIVILEGED_USER=yes
-                  export RUN_COREDUMP_TESTS="${{ matrix.run_coredump_tests }}"
+                  export RUN_COREDUMP_TESTS="${{ matrix.run_coredump_tests && !contains(matrix.sanitize, 'asan') }}"
 
                   cd "${PROJECT_SRCDIR}"
                   env "EXTRA_DISTCHECK_CONFIGURE_ARGS=${CFG_ARGS}" \
@@ -381,7 +394,8 @@ jobs:
                     - 15.1
                 sanitize:
                     - []
-                    - ["ubsan"]
+                    # FreeBSD lacks LSAN support
+                    - ["asan", "ubsan"]
 
         steps:
             - name: Checking out source (ATF)
