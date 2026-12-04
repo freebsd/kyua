@@ -19,46 +19,44 @@ libraries and languages**.  The library of choice is
 designed, but simple, framework-less test programs and TAP-compliant test
 programs can also be executed through Kyua.
 
-Kyua is licensed under a **[liberal BSD 3-clause license](LICENSE)**.
-This is not an official Google product.
+Kyua is licensed with a combination of BSD 2-Clause and BSD 3-Clause licenses.
+See [LICENSE][/LICENSE] for more details.
 
-[Read more about Kyua in the About wiki page.](../../wiki/About)
-
-
-## Download
-
-The latest version of Kyua is 0.15.2 and was released on November 19th, 2026.
-
-Download: [kyua-0.15.2](../../releases/tag/kyua-0.15.2).
-
-See the [release notes](NEWS) for information about the changes in this
-and all previous releases.
-
+Portions of this were developed with sponsorship from Google, but this is
+**not** a Google product.
 
 ## Installation
 
-You are encouraged to install binary packages for your operating system
-wherever available:
+### Using Binary Packages
 
-* Fedora 20 and above: install the `kyua` package with `dnf install
-  kyua`.
+kyua should be installed via binary packages whenever possible.
 
-* FreeBSD 10.0 and above: install the `kyua` package with `pkg install kyua`.
+kyua is available on the following operating systems (at least):
 
-* NetBSD with pkgsrc: install the `pkgsrc/devel/kyua` package.
+| OS Distribution   | Install Command               |
+|-------------------|-------------------------------|
+| FreeBSD 10.x-13.x | `pkg install kyua`            |
+| FreeBSD 14.x      | `pkg install FreeBSD-tests`   |
+| FreeBSD 15.x+     | `pkg install FreeBSD-kyua`    |
+| macOS (Homebrew)  | `brew install kyua`           |
+| macOS (MacPorts)  | `port install kyua`           |
+| NetBSD (pkgsrc)   | `pkg_add kyua`                |
+| OpenBSD           | `pkg_add kyua`                |
 
-* OpenBSD with packages: install the `kyua` package with `pkg_add kyua`.
+### Using Source
 
-* macOS (with Homebrew): install the `kyua` package with `brew install kyua`.
+Instructions for building and installing Kyua from source can be found in
+[INSTALL.md](/INSTALL.md).
 
-Should you want to build and install Kyua from the source tree provided
-here, follow the instructions in the
-[INSTALL.md file](INSTALL.md).
+### Supported Test Engines
 
-You should also install the ATF libraries to assist in the development of
-test programs.  To that end, see the
-[ATF project page](https://github.com/freebsd/atf/).
-
+| Test Engine  | Version Added | Status  | Known Issues                                                                                            |
+|--------------|---------------|---------|---------------------------------------------------------------------------------------------------------|
+| ATF          | 0.10          | Mature  | [Link](https://github.com/freebsd/kyua/issues?q=is%3Aissue+state%3Aopen+label%3Aatf-integration)        |
+| GoogleTest   | 0.15.0        | Beta    | [Link](https://github.com/freebsd/kyua/issues?q=is%3Aissue+state%3Aopen+label%3Agoogletest-integration) |
+| Plain        | 0.10          | Mature  | N/A                                                                                                     |
+| pytest       | N/A           | Planned | [Link](https://github.com/freebsd/kyua/issues?q=is%3Aissue+state%3Aopen+label%3Apytest-integration)     |
+| TAP          | 0.10          | Mature  | [Link](https://github.com/freebsd/kyua/issues?q=is%3Aissue+state%3Aopen+label%3Atap-integration)        |
 
 ## Contributing
 
@@ -66,14 +64,13 @@ Want to contribute?  Great!  But please first read the guidelines provided
 in [CONTRIBUTING.md](CONTRIBUTING.md).
 
 If you are curious about who made this project possible, you can check out
-the [list of copyright holders](AUTHORS) and the [list of
-individuals](CONTRIBUTORS).
+the [list of copyright holders](AUTHORS) and a list of
+[individual contributors](CONTRIBUTORS).
 
 
 ## Support
 
-Please use the [kyua-discuss mailing
-list](https://groups.google.com/forum/#!forum/kyua-discuss) for any support
-inquiries.
+Please use the mailing list, [freebsd-testing@FreeBSD.org], or file issues in
+[this repo](../../issues).
 
 *Homepage:* https://github.com/freebsd/kyua/
