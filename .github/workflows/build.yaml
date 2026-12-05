@@ -248,13 +248,6 @@ jobs:
                       test "${d}" = "${PROJECT_SRCDIR}" || rm -Rf "${d}"
                   done
 
-            - name: Allow GCC sanitizer maybe-uninitialized warnings
-              if: startsWith(matrix.toolchain.compiler, 'gcc-') && join(matrix.sanitize, ' ') != ''
-              run: |
-                  # GCC sanitizer instrumentation cause false positives in warnings.
-                  # See https://gcc.gnu.org/onlinedocs/gcc/Instrumentation-Options.html
-                  echo "CXXFLAGS=${CXXFLAGS:--g -O2} -Wno-error=maybe-uninitialized" >> "$GITHUB_ENV"
-
             - name: Configure
               timeout-minutes: 10
               run: |
