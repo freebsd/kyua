@@ -257,6 +257,7 @@ Metadata:
     is_exclusive = false
     required_configs is empty
     required_disk_space = 0
+    required_features is empty
     required_files is empty
     required_kmods is empty
     required_memory = 0
