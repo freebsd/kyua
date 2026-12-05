@@ -119,6 +119,29 @@ AC_DEFUN([KYUA_DEVELOPER_MODE], [
         try_c_cxx_flags="${try_c_cxx_flags} -DNDEBUG"
     fi
 
+    # GCC sanitizer instrumentation can produce false positive warnings.
+    # Append -Wno-error after -Werror, and detect each language's compiler
+    # separately because CC and CXX may use different vendors.
+    if test "${enable_asan}" = yes || test "${enable_lsan}" = yes || \
+       test "${enable_ubsan}" = yes; then
+        m4_set_contains([languages], [C], [
+            AC_LANG_PUSH([C])
+            AX_COMPILER_VENDOR
+            AC_LANG_POP([C])
+            if test "${ax_cv_c_compiler_vendor}" = gnu; then
+                try_c_flags="${try_c_flags} -Wno-error"
+            fi
+        ])
+        m4_set_contains([languages], [C++], [
+            AC_LANG_PUSH([C++])
+            AX_COMPILER_VENDOR
+            AC_LANG_POP([C++])
+            if test "${ax_cv_cxx_compiler_vendor}" = gnu; then
+                try_cxx_flags="${try_cxx_flags} -Wno-error"
+            fi
+        ])
+    fi
+
     m4_set_contains([languages], [C],
                     [KYUA_CC_FLAGS(${try_c_cxx_flags} ${try_c_flags})])
     m4_set_contains([languages], [C++],
