@@ -338,10 +338,6 @@ ATF_TEST_CASE_BODY(expire_before_firing)
 {
     std::vector<int> items;
 
-    // The code below causes a signal to go pending.  Make sure we ignore it
-    // when we unblock signals.
-    signals::programmer sigalrm(SIGALRM, null_handler);
-
     {
         signals::interrupts_inhibiter inhibiter;
 
@@ -402,44 +398,81 @@ ATF_TEST_CASE_BODY(unprogram)
     ATF_REQUIRE(!timer.fired());
 }
 
-ATF_TEST_CASE(infinitesimal);
-ATF_TEST_CASE_HEAD(infinitesimal)
+ATF_TEST_CASE(short_timer_fires);
+ATF_TEST_CASE_HEAD(short_timer_fires)
 {
-    set_md_var("descr",
-               "Ensure that the ordering in which the signal, the "
-               "timer and the global state are programmed is correct; do so "
-               "by setting an extremely small delay for the timer hoping that "
-               "it can trigger such conditions");
+    set_md_var("descr", "A short timer fires through normal signal delivery");
     set_md_var("timeout", "10");
 }
-ATF_TEST_CASE_BODY(infinitesimal)
+ATF_TEST_CASE_BODY(short_timer_fires)
 {
-    const std::size_t rounds = 100;
-    const std::size_t exp_good = 90;
+    // Keep an early alarm pending until sigsuspend() atomically unblocks it.
+    signals::interrupts_inhibiter inhibiter;
+    signals::timer timer(datetime::delta(0, 1));
 
-    std::size_t good = 0;
-    for (std::size_t i = 0; i < rounds; i++) {
-        signals::timer timer(datetime::delta(0, 1));
+    sigset_t wait_mask;
+    sigfillset(&wait_mask);
+    sigdelset(&wait_mask, SIGALRM);
 
-        // From the setitimer(2) documentation:
-        //
-        //     Time values smaller than the resolution of the system clock are
-        //     rounded up to this resolution (typically 10 milliseconds).
-        //
-        // We don't know what this resolution is but we must wait for longer
-        // than we programmed; do a rough guess and hope it is good.  This may
-        // be obviously wrong and thus lead to mysterious test failures in some
-        // systems, hence why we only expect a percentage of successes below.
-        // Still, we can fail...
-        ::usleep(1000);
+    sigsuspend(&wait_mask);
+    // Check delivery before unprogram() can fire an expired timer itself.
+    ATF_REQUIRE(timer.fired());
+    timer.unprogram();
+}
 
-        if (timer.fired())
-            ++good;
+ATF_TEST_CASE(unprogram_discards_pending_sigalrm);
+ATF_TEST_CASE_HEAD(unprogram_discards_pending_sigalrm)
+{
+    set_md_var("descr",
+               "Timer teardown discards a pending alarm before restoring "
+               "the previous handler");
+    set_md_var("timeout", "10");
+}
+ATF_TEST_CASE_BODY(unprogram_discards_pending_sigalrm)
+{
+    signals::programmer sigalrm(SIGALRM, null_handler);
+    {
+        signals::interrupts_inhibiter inhibiter;
+        // Keep the timer beyond the test's timeout and queue the alarm
+        // explicitly, without depending on timer expiration or delivery.
+        signals::timer timer(datetime::delta(60, 0));
+        raise(SIGALRM);
+
+        sigset_t pending;
+        ATF_REQUIRE_EQ(0, sigpending(&pending));
+        ATF_REQUIRE_EQ(1, sigismember(&pending, SIGALRM));
+
         timer.unprogram();
+
+        ATF_REQUIRE(!timer.fired());
+        ATF_REQUIRE_EQ(0, sigpending(&pending));
+        ATF_REQUIRE_EQ(0, sigismember(&pending, SIGALRM));
     }
-    std::cout << F("Ran %s tests, %s passed; threshold is %s\n") % rounds %
-            good % exp_good;
-    ATF_REQUIRE(good >= exp_good);
+
+    sigalrm.unprogram();
+}
+
+ATF_TEST_CASE(unprogram_restores_sigalrm_handler);
+ATF_TEST_CASE_HEAD(unprogram_restores_sigalrm_handler)
+{
+    set_md_var("descr", "Timer teardown restores the previous SIGALRM handler");
+    set_md_var("timeout", "10");
+}
+ATF_TEST_CASE_BODY(unprogram_restores_sigalrm_handler)
+{
+    signals::programmer sigalrm(SIGALRM, null_handler);
+
+    // The timer cannot expire within the test's timeout.
+    signals::timer timer(datetime::delta(60, 0));
+    struct sigaction action;
+    ATF_REQUIRE_EQ(0, sigaction(SIGALRM, NULL, &action));
+    ATF_REQUIRE(action.sa_handler != null_handler);
+
+    timer.unprogram();
+
+    ATF_REQUIRE_EQ(0, sigaction(SIGALRM, NULL, &action));
+    ATF_REQUIRE(action.sa_handler == null_handler);
+    sigalrm.unprogram();
 }
 
 ATF_TEST_CASE(calendar_backward);
@@ -478,7 +511,7 @@ ATF_TEST_CASE_BODY(calendar_forward)
     datetime::set_mock_now(datetime::timestamp::from_microseconds(9000000000));
 
     // Processing an alarm must not treat the calendar jump as elapsed time.
-    ::raise(SIGALRM);
+    raise(SIGALRM);
     ATF_REQUIRE(!timer.fired());
 }
 
@@ -495,5 +528,7 @@ ATF_INIT_TEST_CASES(tcs)
     ATF_ADD_TEST_CASE(tcs, expire_before_firing);
     ATF_ADD_TEST_CASE(tcs, reprogram_from_scratch);
     ATF_ADD_TEST_CASE(tcs, unprogram);
-    ATF_ADD_TEST_CASE(tcs, infinitesimal);
+    ATF_ADD_TEST_CASE(tcs, short_timer_fires);
+    ATF_ADD_TEST_CASE(tcs, unprogram_discards_pending_sigalrm);
+    ATF_ADD_TEST_CASE(tcs, unprogram_restores_sigalrm_handler);
 }
