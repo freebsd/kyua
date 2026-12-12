@@ -27,7 +27,13 @@
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <lutok/stack_cleaner.hpp>
+
+#include "config.h"
+#if defined(HAVE_LUTOK_STATE_IPP)
 #include <lutok/state.ipp>
+#else
+#include <lutok/state.hpp>
+#endif
 
 #include "utils/config/exceptions.hpp"
 #include "utils/config/keys.hpp"

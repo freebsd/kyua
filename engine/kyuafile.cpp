@@ -31,7 +31,13 @@
 #include <lutok/exceptions.hpp>
 #include <lutok/operations.hpp>
 #include <lutok/stack_cleaner.hpp>
+
+#include "config.h"
+#if defined(HAVE_LUTOK_STATE_IPP)
 #include <lutok/state.ipp>
+#else
+#include <lutok/state.hpp>
+#endif
 #include <stdexcept>
 
 #include "engine/exceptions.hpp"

@@ -26,8 +26,15 @@
 // (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
 // OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
-#include <lutok/state.ipp>
 #include <memory>
+
+#include "config.h"
+
+#if defined(HAVE_LUTOK_STATE_IPP)
+#include <lutok/state.ipp>
+#else
+#include <lutok/state.hpp>
+#endif
 
 #include "utils/config/exceptions.hpp"
 #include "utils/config/keys.hpp"
