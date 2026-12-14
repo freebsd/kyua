@@ -372,7 +372,6 @@ jobs:
                       pkgs:
                           - autoconf
                           - automake
-                          - doxygen
                           - git
                           - libtool
                           - llvm22
