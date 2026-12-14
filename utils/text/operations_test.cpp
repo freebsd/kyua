@@ -89,6 +89,16 @@ ATF_TEST_CASE_BODY(escape_xml__some_escaping)
                                     "BAR&"));
 }
 
+ATF_TEST_CASE_WITHOUT_HEAD(escape_xml__control_characters);
+ATF_TEST_CASE_BODY(escape_xml__control_characters)
+{
+    ATF_REQUIRE_EQ("a&amp;#0;b", text::escape_xml(std::string("a\0b", 3)));
+    ATF_REQUIRE_EQ("&amp;#127;&amp;#128;&amp;#132;\x85"
+                   "A9&amp;#134;&amp;#159;\xa0",
+                   text::escape_xml("\x7f\x80\x84\x85"
+                                    "A9\x86\x9f\xa0"));
+}
+
 ATF_TEST_CASE_WITHOUT_HEAD(quote__empty);
 ATF_TEST_CASE_BODY(quote__empty)
 {
@@ -361,6 +371,7 @@ ATF_INIT_TEST_CASES(tcs)
     ATF_ADD_TEST_CASE(tcs, escape_xml__empty);
     ATF_ADD_TEST_CASE(tcs, escape_xml__no_escaping);
     ATF_ADD_TEST_CASE(tcs, escape_xml__some_escaping);
+    ATF_ADD_TEST_CASE(tcs, escape_xml__control_characters);
 
     ATF_ADD_TEST_CASE(tcs, quote__empty);
     ATF_ADD_TEST_CASE(tcs, quote__no_escaping);

@@ -301,6 +301,28 @@ EOF
 }
 
 
+utils_test_case control_characters
+control_characters_body() {
+    cat >Kyuafile <<EOF
+syntax(2)
+test_suite("integration")
+plain_test_program{name="control_chars"}
+EOF
+    cat >control_chars <<'EOF'
+#!/bin/sh
+printf 'out\000end'
+printf 'err\000end' >&2
+EOF
+    chmod +x control_chars
+    atf_check -s exit:0 -o ignore -e empty kyua test
+
+    # Kyua adds metadata and timing information to <system-err> block,
+    # we match only the closing line of the <system-err> element.
+    atf_check -s exit:0 -o match:'<system-out>out&amp;#0;end</system-out>' \
+        -o match:'err&amp;#0;end</system-err>' -e empty kyua report-junit
+}
+
+
 utils_test_case elapsed_time
 elapsed_time_body() {
     run_tests unused_mock dbfile_name
@@ -319,6 +341,7 @@ elapsed_time_body() {
 
 
 atf_init_test_cases() {
+    atf_add_test_case control_characters
     atf_add_test_case elapsed_time
 
     atf_add_test_case default_behavior__ok
