@@ -2,13 +2,56 @@
 
 ## Changes in version 0.16.0
 
-**Released on 2026/12/XX.**
+**Released on 2026/12/15.**
+
+### Summary
+
+This release addresses a number of defects, while also adding the "prepare"
+command (from FreeBSD) and upstreams code missed after the 0.15.0 import in
+FreeBSD.
+
+This change also makes a number of changes in developer workflows related to
+sanitizer enabling, fix building with gcc, etc.
+
+Please note that the report filename "format" changed slightly in #367: a
+period now separates the date from the test suite ID, whereas it was a "-",
+previously.
 
 ### Bugfixes
 
+* #367: Fix find_latest to handle test suite IDs with regex metachars
+* #371: Fix the build with gcc
+* #376: Fix memory leaks in timer tests
+* #380: Store and report monotonic test duration
+* #381: fix(build): only set _FORTIFY_SOURCE if ASAN is not enabled
+
 ### Developer Workflow Changes
 
+* #358: Enable ASan/LSan in CI
+* #362: chore(ci): sync Kyua's build.yaml with ATF's build.yaml
+* #363: chore(build): port over ASAN/LSAN/UBSAN *FLAGS spamming fix from ATF
+* #364: Port over generic clang-format changes from ATF project
+* #365: Add `.git-blame-ignore-revs`
+* #372: chore: bump checkout action from v4 to v7
+* #373: chore: bump the ATF tag to 0.26.1
+* #374: chore: update the upload-artifact action from v4 to v7
+* #375: chore: GHA configure timeouts
+* #379: chore(ci): bump the lutok version to 0.7.0
+* #382: chore(ci): update checkout and upload-artifact to v7
+* #384: feat(ci): Add gcc workflow using Ubuntu 24.04
+* #387: chore(ci): bump the lutok tag to 0.7.1
+* #391: chore: bump ATF tag to latest release (0.27.0)
+* #414: Allow nonfatal warnings in GCC sanitizer builds
+* #420: Drop Doxygen from the FreeBSD CI dependencies
+
 ### Feature Enhancements
+
+* #327: Add "prepare" command
+
+### Miscellaneous
+
+* #383: Use `std::make_{shared,unique}` instead of using pre-C++14 pattern
+* #386: Upstream code from FreeBSD dropped after 0.15.0 update
 
 **Full Changelog**: https://github.com/freebsd/lutok/compare/kyua-0.15.2...kyua-0.16.0
 
@@ -756,3 +799,5 @@ releases.
 Be aware that this release has suffered very limited field testing.
 The test suite for `kyua-cli` is quite comprehensive, but some bugs may
 be left in any place.
+
+# vim: syntax=markdown:expandtab:shiftwidth=4:softtabstop=4:textwidth=80
