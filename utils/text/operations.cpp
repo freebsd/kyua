@@ -37,7 +37,7 @@ namespace text = utils::text;
 /// Replaces XML special characters from an input string.
 ///
 /// The list of XML special characters is specified here:
-///     http://www.w3.org/TR/xml11/#charsets
+///     http://www.w3.org/TR/xml/#charsets
 ///
 /// \param in The input to quote.
 ///
@@ -48,7 +48,7 @@ text::escape_xml(const std::string& in)
     std::ostringstream quoted;
 
     for (std::string::const_iterator it = in.begin(); it != in.end(); ++it) {
-        unsigned char c = (unsigned char)*it;
+        const unsigned char c = static_cast<unsigned char>(*it);
         if (c == '"') {
             quoted << "&quot;";
         } else if (c == '&') {
@@ -59,15 +59,14 @@ text::escape_xml(const std::string& in)
             quoted << "&gt;";
         } else if (c == '\'') {
             quoted << "&apos;";
-        } else if ((c >= 0x01 && c <= 0x08) || (c >= 0x0B && c <= 0x0C) ||
+        } else if (c <= 0x08 || (c >= 0x0B && c <= 0x0C) ||
                    (c >= 0x0E && c <= 0x1F) || (c >= 0x7F && c <= 0x84) ||
                    (c >= 0x86 && c <= 0x9F)) {
             // for RestrictedChar characters, escape them
             // as '&amp;#[decimal ASCII value];'
             // so that in the XML file we will see the escaped
             // character.
-            quoted << "&amp;#" << static_cast<std::string::size_type>(*it)
-                   << ";";
+            quoted << "&amp;#" << static_cast<std::string::size_type>(c) << ";";
         } else {
             quoted << *it;
         }
