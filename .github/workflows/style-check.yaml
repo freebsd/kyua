@@ -2,8 +2,24 @@
 name: C/C++ format check (clang-format)
 "on":
     pull_request:
-        branches: master
+        paths:
+          - '*.c'
+          - '*.cpp'
+          - '*.h'
+          - '*.h.in'
+          - '*.hpp'
     push:
+        branches-ignore:
+            - master
+        tags-ignore:
+            # Don't run the check on release tags.
+            - 'kyua-*'
+        paths:
+          - '*.c'
+          - '*.cpp'
+          - '*.h'
+          - '*.h.in'
+          - '*.hpp'
     workflow_dispatch:
 
 permissions:
