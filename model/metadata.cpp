@@ -233,6 +233,7 @@ init_tree(config::tree& tree)
     tree.define<config::bool_node>("is_exclusive");
     tree.define<config::strings_set_node>("required_configs");
     tree.define<bytes_node>("required_disk_space");
+    tree.define<config::strings_set_node>("required_features");
     tree.define<paths_set_node>("required_files");
     tree.define<config::strings_set_node>("required_kmods");
     tree.define<bytes_node>("required_memory");
@@ -259,6 +260,8 @@ set_defaults(config::tree& tree)
     tree.set<config::strings_set_node>("required_configs",
                                        model::strings_set());
     tree.set<bytes_node>("required_disk_space", units::bytes(0));
+    tree.set<config::strings_set_node>("required_features",
+                                       model::strings_set());
     tree.set<paths_set_node>("required_files", model::paths_set());
     tree.set<config::strings_set_node>("required_kmods", model::strings_set());
     tree.set<bytes_node>("required_memory", units::bytes(0));
@@ -526,6 +529,21 @@ model::metadata::required_disk_space(void) const
     }
 }
 
+/// Returns the list of OS features needed by the test.
+///
+/// \return Set of required OS features.
+const model::strings_set&
+model::metadata::required_features(void) const
+{
+    if (_pimpl->props.is_set("required_features")) {
+        return _pimpl->props.lookup<config::strings_set_node>(
+            "required_features");
+    } else {
+        return get_defaults().lookup<config::strings_set_node>(
+            "required_features");
+    }
+}
+
 /// Returns the list of files needed by the test.
 ///
 /// \return Set of paths.
@@ -783,6 +801,27 @@ model::metadata_builder::add_required_config(const std::string& var)
     return *this;
 }
 
+/// Accumulates an additional required OS feature.
+///
+/// \param var The name of the feature.
+///
+/// \return A reference to this builder.
+///
+/// \throw model::error If the value is invalid.
+model::metadata_builder&
+model::metadata_builder::add_required_feature(const std::string& var)
+{
+    if (!_pimpl->props.is_set("required_features")) {
+        _pimpl->props.set<config::strings_set_node>(
+            "required_features",
+            get_defaults().lookup<config::strings_set_node>(
+                "required_features"));
+    }
+    lookup_rw<config::strings_set_node>(_pimpl->props, "required_features")
+        .insert(var);
+    return *this;
+}
+
 /// Accumulates an additional required file.
 ///
 /// \param path The path to the file.
@@ -799,6 +838,26 @@ model::metadata_builder::add_required_file(const fs::path& path)
             get_defaults().lookup<paths_set_node>("required_files"));
     }
     lookup_rw<paths_set_node>(_pimpl->props, "required_files").insert(path);
+    return *this;
+}
+
+/// Accumulates an additional required kmod.
+///
+/// \param var A kmod name or path to a kmod.
+///
+/// \return A reference to this builder.
+///
+/// \throw model::error If the value is invalid.
+model::metadata_builder&
+model::metadata_builder::add_required_kmod(const std::string& var)
+{
+    if (!_pimpl->props.is_set("required_kmods")) {
+        _pimpl->props.set<config::strings_set_node>(
+            "required_kmods",
+            get_defaults().lookup<config::strings_set_node>("required_kmods"));
+    }
+    lookup_rw<config::strings_set_node>(_pimpl->props, "required_kmods")
+        .insert(var);
     return *this;
 }
 
@@ -961,6 +1020,22 @@ model::metadata_builder&
 model::metadata_builder::set_required_disk_space(const units::bytes& bytes)
 {
     set<bytes_node>(_pimpl->props, "required_disk_space", bytes);
+    return *this;
+}
+
+/// Sets the list of required OS features.
+///
+/// \param vars Set of OS features.
+///
+/// \return A reference to this builder.
+///
+/// \throw model::error If the value is invalid.
+model::metadata_builder&
+model::metadata_builder::set_required_features(
+    const model::strings_set& os_features)
+{
+    set<config::strings_set_node>(_pimpl->props, "required_features",
+                                  os_features);
     return *this;
 }
 

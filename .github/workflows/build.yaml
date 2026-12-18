@@ -21,8 +21,8 @@
 # * ld from system
 #
 env:
-    ATF_REPO: freebsd/atf
-    ATF_REF: atf-0.27.0
+    ATF_REPO: ngie-eign/atf
+    ATF_REF: add-require-feature
     LUTOK_REPO: freebsd/lutok
     LUTOK_REF: lutok-0.7.1
 
