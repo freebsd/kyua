@@ -77,6 +77,38 @@ EOF
 }
 
 
+atf_test_case workdir_cleanup_failure cleanup
+workdir_cleanup_failure_head() {
+    atf_set require.progs kyua
+    atf_set require.user unprivileged
+}
+workdir_cleanup_failure_body() {
+    cat >Kyuafile <<EOF
+syntax(2)
+test_suite("integration")
+plain_test_program{name="helper"}
+EOF
+
+    # rm_r restores permissions inside the control directory.  Revoke
+    # write access to its parent instead, only in our private TMPDIR.
+    atf_check mkdir tmp
+    test_tmpdir="$(realpath tmp)"
+    export TMPDIR="${test_tmpdir}"
+    cat >helper <<EOF
+#!/bin/sh
+chmod -Rf -w "${test_tmpdir}"
+EOF
+    chmod +x helper
+
+    atf_check -s exit:1 -e ignore \
+        -o match:"helper:main  ->  broken: Failed to clean up" \
+        -o match:"0/1 passed [(]1 broken," kyua test
+}
+workdir_cleanup_failure_cleanup() {
+    chmod -Rf +w "${TMPDIR:=tmp}"
+}
+
+
 utils_test_case many_test_programs__all_pass
 many_test_programs__all_pass_body() {
     utils_install_stable_test_wrapper
@@ -1063,6 +1095,7 @@ EOF
 atf_init_test_cases() {
     atf_add_test_case one_test_program__all_pass
     atf_add_test_case one_test_program__some_fail
+    atf_add_test_case workdir_cleanup_failure
     atf_add_test_case many_test_programs__all_pass
     atf_add_test_case many_test_programs__some_fail
     atf_add_test_case expect__all_pass
