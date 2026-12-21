@@ -42,6 +42,8 @@ FREEBSD_LIBS += -ljail -lutil
 libfreebsd_la_SOURCES += os/freebsd/execenv_jail.cpp
 libfreebsd_la_SOURCES += os/freebsd/prepare_kmods.hpp
 libfreebsd_la_SOURCES += os/freebsd/prepare_kmods.cpp
+libfreebsd_la_SOURCES += os/freebsd/reqs_checker_features.hpp
+libfreebsd_la_SOURCES += os/freebsd/reqs_checker_features.cpp
 libfreebsd_la_SOURCES += os/freebsd/reqs_checker_kmods.hpp
 libfreebsd_la_SOURCES += os/freebsd/reqs_checker_kmods.cpp
 include os/freebsd/utils/Makefile.am.inc
