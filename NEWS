@@ -22,7 +22,7 @@
 
 ### Miscellaneous
 
-
+* #287: Test that `kyua test` reports work directory cleanup failures
 
 **Full Changelog**: https://github.com/freebsd/lutok/compare/kyua-0.16.0...kyua-0.16.1
 
