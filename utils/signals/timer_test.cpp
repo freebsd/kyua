@@ -345,14 +345,14 @@ ATF_TEST_CASE_BODY(expire_before_firing)
     {
         signals::interrupts_inhibiter inhibiter;
 
-        delayed_inserter* timer = new delayed_inserter(datetime::delta(0, 1000),
-                                                       items, 1234);
+        auto timer = std::make_unique<delayed_inserter>(datetime::delta(0,
+                                                                        1000),
+                                                        items, 1234);
         ::sleep(1);
         // Interrupts are inhibited so we never got a chance to execute the
         // timer before it was destroyed.  However, the handler should run
         // regardless at some point, possibly during deletion.
         timer->unprogram();
-        delete timer;
     }
 
     std::vector<int> exp_items;
@@ -369,20 +369,21 @@ ATF_TEST_CASE_BODY(reprogram_from_scratch)
 {
     std::vector<int> items;
 
-    delayed_inserter* timer1 = new delayed_inserter(datetime::delta(0, 100000),
-                                                    items, 1);
-    timer1->unprogram();
-    delete timer1;
+    {
+        auto timer1 = std::make_unique<delayed_inserter>(
+            datetime::delta(0, 100000), items, 1);
+        timer1->unprogram();
+    }
 
     // All constructed timers are now dead, so the interval timer should have
     // been reprogrammed.  Let's start over.
-
-    delayed_inserter* timer2 = new delayed_inserter(datetime::delta(0, 200000),
-                                                    items, 2);
-    while (!timer2->fired())
-        ::usleep(1000);
-    timer2->unprogram();
-    delete timer2;
+    {
+        auto timer2 = std::make_unique<delayed_inserter>(
+            datetime::delta(0, 200000), items, 2);
+        while (!timer2->fired())
+            ::usleep(1000);
+        timer2->unprogram();
+    }
 
     std::vector<int> exp_items;
     exp_items.push_back(2);
@@ -455,7 +456,7 @@ ATF_TEST_CASE_BODY(calendar_backward)
         signals::interrupts_inhibiter inhibiter;
         datetime::set_mock_now(
             datetime::timestamp::from_microseconds(2000000000));
-        timer.reset(new signals::timer(datetime::delta(0, 100000)));
+        timer = std::make_unique<signals::timer>(datetime::delta(0, 100000));
         datetime::set_mock_now(
             datetime::timestamp::from_microseconds(1000000000));
     }

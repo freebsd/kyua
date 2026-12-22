@@ -54,9 +54,9 @@ formatter::operator%(const Type& arg) const
     return replace(_oss->str());
 }
 
-/// Inserts a formatter string into a stream.
+/// Inserts a formatter string into an ostream.
 ///
-/// \param os The output stream.
+/// \param os The generic output stream.
 /// \param f The formatter to process and inject into the stream.
 ///
 /// \return The output stream os.

@@ -623,7 +623,7 @@ scheduler::lazy_test_program::lazy_test_program(
     scheduler::scheduler_handle& scheduler_handle_) :
     test_program(interface_name_, binary_, root_, test_suite_name_, md_,
                  model::test_cases_map()),
-    _pimpl(new impl(user_config_, scheduler_handle_))
+    _pimpl(std::make_shared<impl>(user_config_, scheduler_handle_))
 {
 }
 
@@ -1079,7 +1079,8 @@ struct engine::scheduler::scheduler_handle::impl : utils::noncopyable {
 };
 
 /// Constructor.
-scheduler::scheduler_handle::scheduler_handle(void) : _pimpl(new impl())
+scheduler::scheduler_handle::scheduler_handle(void) :
+    _pimpl(std::make_shared<impl>())
 {
 }
 
@@ -1481,11 +1482,10 @@ scheduler::scheduler_handle::wait_any(void)
 
     INV(result);
 
-    std::shared_ptr<result_handle::bimpl> result_handle_bimpl(
-        new result_handle::bimpl(handle, _pimpl->all_exec_data));
-    std::shared_ptr<test_result_handle::impl> test_result_handle_impl(
-        new test_result_handle::impl(data->test_program, data->test_case_name,
-                                     result.get()));
+    auto result_handle_bimpl =
+        std::make_shared<result_handle::bimpl>(handle, _pimpl->all_exec_data);
+    auto test_result_handle_impl = std::make_shared<test_result_handle::impl>(
+        data->test_program, data->test_case_name, result.get());
     return result_handle_ptr(new test_result_handle(result_handle_bimpl,
                                                     test_result_handle_impl));
 }
@@ -1527,13 +1527,11 @@ scheduler::scheduler_handle::debug_test(
     // file, waiting for further output to appear... as this only works on pipes
     // or sockets.  We need a better interface for this whole thing.
     if (test_case.get_debugger() == nullptr) {
-        std::unique_ptr<std::ostream> output =
-            utils::open_ostream(stdout_target);
+        auto output = utils::open_ostream(stdout_target);
         *output << utils::read_file(result_handle->stdout_file());
     }
     if (test_case.get_debugger() == nullptr) {
-        std::unique_ptr<std::ostream> output =
-            utils::open_ostream(stderr_target);
+        auto output = utils::open_ostream(stderr_target);
         *output << utils::read_file(result_handle->stderr_file());
     }
 

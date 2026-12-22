@@ -69,8 +69,8 @@ cmdline::commands_map<BaseCommand>::insert(command_ptr command,
 
 /// Inserts a new command into the map.
 ///
-/// This grabs ownership of the pointer, so it is ONLY safe to use with the
-/// following idiom: insert(new foo()).
+/// This grabs ownership of the pointer, so it is ONLY safe to use with
+/// unique pointers.
 ///
 /// \param command The command to insert.  This must have been dynamically
 ///     allocated with new.  The call grabs ownership of the command, or the

@@ -193,8 +193,7 @@ process::child::fork_capture_aux(void)
     if (detail::syscall_pipe(fds) == -1)
         throw process::system_error("pipe(2) failed", errno);
 
-    std::unique_ptr<signals::interrupts_inhibiter> inhibiter(
-        new signals::interrupts_inhibiter);
+    auto inhibiter = std::make_unique<signals::interrupts_inhibiter>();
     pid_t pid = detail::syscall_fork();
     if (pid == -1) {
         inhibiter.reset(); // Unblock signals.
@@ -220,6 +219,9 @@ process::child::fork_capture_aux(void)
         LD(F("Spawned process %s: stdout and stderr inherited") % pid);
         signals::add_pid_to_kill(pid);
         inhibiter.reset(NULL); // Unblock signals.
+        // FIXME(ngie): The nested `new`s hurt my brain.
+        //
+        // This can't be handled until at least noncopyable is gone.
         return std::unique_ptr<process::child>(
             new process::child(new impl(pid, new process::ifdstream(fds[0]))));
     }
@@ -231,8 +233,7 @@ process::child::fork_interactive(void)
     std::cout.flush();
     std::cerr.flush();
 
-    std::unique_ptr<signals::interrupts_inhibiter> inhibiter(
-        new signals::interrupts_inhibiter);
+    auto inhibiter = std::make_unique<signals::interrupts_inhibiter>();
     pid_t pid = detail::syscall_fork();
     if (pid == -1) {
         inhibiter.reset(); // Unblock signals.

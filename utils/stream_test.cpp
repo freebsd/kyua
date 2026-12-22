@@ -40,8 +40,7 @@ ATF_TEST_CASE_BODY(open_ostream__stdout)
 {
     const pid_t pid = atf::utils::fork();
     if (pid == 0) {
-        std::unique_ptr<std::ostream> output =
-            utils::open_ostream(fs::path("/dev/stdout"));
+        auto output = utils::open_ostream(fs::path("/dev/stdout"));
         (*output) << "Message to stdout\n";
         output.reset();
         std::exit(EXIT_SUCCESS);
@@ -54,8 +53,7 @@ ATF_TEST_CASE_BODY(open_ostream__stderr)
 {
     const pid_t pid = atf::utils::fork();
     if (pid == 0) {
-        std::unique_ptr<std::ostream> output =
-            utils::open_ostream(fs::path("/dev/stderr"));
+        auto output = utils::open_ostream(fs::path("/dev/stderr"));
         (*output) << "Message to stderr\n";
         output.reset();
         std::exit(EXIT_SUCCESS);
@@ -68,8 +66,7 @@ ATF_TEST_CASE_BODY(open_ostream__other)
 {
     const pid_t pid = atf::utils::fork();
     if (pid == 0) {
-        std::unique_ptr<std::ostream> output =
-            utils::open_ostream(fs::path("some-file.txt"));
+        auto output = utils::open_ostream(fs::path("some-file.txt"));
         (*output) << "Message to other file\n";
         output.reset();
         std::exit(EXIT_SUCCESS);

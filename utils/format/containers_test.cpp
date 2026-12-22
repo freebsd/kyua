@@ -101,8 +101,8 @@ ATF_TEST_CASE_BODY(std_shared_ptr__null)
 ATF_TEST_CASE_WITHOUT_HEAD(std_shared_ptr__not_null);
 ATF_TEST_CASE_BODY(std_shared_ptr__not_null)
 {
-    do_check("f", std::shared_ptr<char>(new char('f')));
-    do_check("8", std::shared_ptr<int>(new int(8)));
+    do_check("f", std::make_shared<char>('f'));
+    do_check("8", std::make_shared<int>(8));
 }
 
 ATF_TEST_CASE_WITHOUT_HEAD(std_set__empty);

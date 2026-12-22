@@ -162,7 +162,7 @@ struct engine::scanner::impl : utils::noncopyable {
 /// \param filters List of scan filters as provided by the user.
 engine::scanner::scanner(const model::test_programs_vector& test_programs,
                          const std::set<engine::test_filter>& filters) :
-    _pimpl(new impl(test_programs, filters))
+    _pimpl(std::make_unique<impl>(test_programs, filters))
 {
 }
 
