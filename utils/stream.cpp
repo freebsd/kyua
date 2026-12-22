@@ -56,24 +56,26 @@ static const fs::path stderr_path("/dev/stderr");
 std::unique_ptr<std::ostream>
 utils::open_ostream(const fs::path& path)
 {
+    // NB: Converting this from std::ostream to std::ofstream is non-trivial
+    // due to casting rules and defined templates.
     std::unique_ptr<std::ostream> out;
     if (path == stdout_path) {
-        out.reset(new std::ofstream());
+        out = std::make_unique<std::ofstream>();
         out->copyfmt(std::cout);
         out->clear(std::cout.rdstate());
         out->rdbuf(std::cout.rdbuf());
     } else if (path == stderr_path) {
-        out.reset(new std::ofstream());
+        out = std::make_unique<std::ofstream>();
         out->copyfmt(std::cerr);
         out->clear(std::cerr.rdstate());
         out->rdbuf(std::cerr.rdbuf());
     } else {
-        out.reset(new std::ofstream(path.c_str()));
+        out = std::make_unique<std::ofstream>(path.c_str());
         if (!(*out)) {
             throw std::runtime_error(F("Cannot open output file %s") % path);
         }
     }
-    INV(out.get() != NULL);
+    INV(out.get() != nullptr);
     return out;
 }
 

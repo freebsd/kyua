@@ -118,7 +118,7 @@ model::test_case::test_case(std::shared_ptr<impl> pimpl_) : _pimpl(pimpl_)
 /// \param md_ Metadata of the test case.
 model::test_case::test_case(const std::string& name_,
                             const model::metadata& md_) :
-    _pimpl(new impl(name_, NULL, md_, none))
+    _pimpl(std::make_shared<impl>(name_, nullptr, md_, none))
 {
 }
 
@@ -143,8 +143,8 @@ model::test_case::test_case(const std::string& name_,
 model::test_case::test_case(const std::string& name_,
                             const std::string& description_,
                             const model::test_result& test_result_) :
-    _pimpl(new impl(
-        name_, NULL,
+    _pimpl(std::make_shared<impl>(
+        name_, nullptr,
         model::metadata_builder().set_description(description_).build(),
         utils::make_optional(test_result_)))
 {
@@ -174,8 +174,9 @@ model::test_case::~test_case(void)
 model::test_case
 model::test_case::apply_metadata_defaults(const metadata* defaults) const
 {
-    return test_case(std::shared_ptr<impl>(
-        new impl(_pimpl->name, defaults, _pimpl->md, _pimpl->fake_result)));
+    auto pimpl = std::make_shared<impl>(_pimpl->name, defaults, _pimpl->md,
+                                        _pimpl->fake_result);
+    return test_case(pimpl);
 }
 
 /// Gets the test case name.

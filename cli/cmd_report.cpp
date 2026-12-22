@@ -393,8 +393,7 @@ int
 cmd_report::run(cmdline::ui* ui, const cmdline::parsed_cmdline& cmdline,
                 const config::tree& /* user_config */)
 {
-    std::unique_ptr<std::ostream> output =
-        utils::open_ostream(cmdline.get_option<cmdline::path_option>("output"));
+    auto output = utils::open_ostream(cmdline.get_option<cmdline::path_option>("output"));
 
     const fs::path results_file =
         layout::find_results(results_file_open(cmdline));

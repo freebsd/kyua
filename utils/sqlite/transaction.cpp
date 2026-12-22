@@ -104,7 +104,7 @@ struct utils::sqlite::transaction::impl : utils::noncopyable {
 ///
 /// \param db The database this transaction belongs to.
 sqlite::transaction::transaction(database& db) :
-    _pimpl(new impl(db, impl::open_status))
+    _pimpl(std::make_shared<impl>(db, impl::open_status))
 {
 }
 

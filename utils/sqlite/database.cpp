@@ -146,7 +146,7 @@ struct utils::sqlite::database::impl : utils::noncopyable {
 /// \param owned_ Whether this instance will own the pointer or not.
 sqlite::database::database(const utils::optional<utils::fs::path>& db_filename_,
                            void* db_, const bool owned_) :
-    _pimpl(new impl(db_filename_, static_cast<::sqlite3*>(db_), owned_))
+    _pimpl(std::make_shared<impl>(db_filename_, static_cast<::sqlite3*>(db_), owned_))
 {
 }
 

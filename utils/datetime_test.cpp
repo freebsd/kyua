@@ -508,7 +508,7 @@ ATF_TEST_CASE_BODY(timestamp__subtraction)
 
     /*
      * NOTE (ngie): behavior change for
-     * https://github.com/jmmv/kyua/issues/155 .
+     * https://github.com/freebsd/kyua/issues/155 .
      */
     ATF_REQUIRE_EQ(datetime::delta::from_microseconds(1), ts2 - ts3);
 }

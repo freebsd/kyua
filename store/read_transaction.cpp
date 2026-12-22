@@ -445,7 +445,7 @@ struct store::read_transaction::impl : utils::noncopyable {
 ///
 /// \param backend_ The backend this transaction belongs to.
 store::read_transaction::read_transaction(read_backend& backend_) :
-    _pimpl(new impl(backend_))
+    _pimpl(std::make_unique<impl>(backend_))
 {
 }
 
