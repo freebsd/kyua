@@ -47,7 +47,6 @@ extern "C" {
 #include "utils/format/macros.hpp"
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/optional.ipp"
 #include "utils/sanity.hpp"
 #include "utils/sqlite/database.hpp"
@@ -241,7 +240,7 @@ store::detail::get_test_program(read_backend& backend_, const int64_t id)
 }
 
 /// Internal implementation for a results iterator.
-struct store::results_iterator::impl : utils::noncopyable {
+struct store::results_iterator::impl {
     /// The store backend we are dealing with.
     store::read_backend _backend;
 
@@ -275,6 +274,11 @@ struct store::results_iterator::impl : utils::noncopyable {
     {
         _valid = _stmt.step();
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.
@@ -420,7 +424,7 @@ store::results_iterator::stderr_contents(void) const
 }
 
 /// Internal implementation for a store read-only transaction.
-struct store::read_transaction::impl : utils::noncopyable {
+struct store::read_transaction::impl {
     /// The backend instance.
     store::read_backend& _backend;
 
@@ -439,6 +443,11 @@ struct store::read_transaction::impl : utils::noncopyable {
         _tx(backend_.database().begin_transaction())
     {
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Creates a new read-only transaction.

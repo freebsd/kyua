@@ -58,7 +58,6 @@ extern "C" {
 #include "utils/fs/operations.hpp"
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/optional.ipp"
 #include "utils/passwd.hpp"
 #include "utils/process/executor.ipp"
@@ -163,7 +162,7 @@ append_files_listing(const fs::path& dir_path, const fs::path& output_file)
 ///
 /// This is a base data type intended to be extended for the test and cleanup
 /// cases so that each contains only the relevant data.
-struct exec_data : utils::noncopyable {
+struct exec_data {
     /// Test program data for this test case.
     const model::test_program_ptr test_program;
 
@@ -185,6 +184,11 @@ struct exec_data : utils::noncopyable {
     virtual ~exec_data(void)
     {
     }
+
+private:
+    /// Noncopyable
+    exec_data(const exec_data&) = delete;
+    exec_data& operator=(const exec_data&) = delete;
 };
 
 /// Maintenance data held while a test is being executed.
@@ -582,7 +586,7 @@ scheduler::interface::exec_cleanup(
 }
 
 /// Internal implementation of a lazy_test_program.
-struct engine::scheduler::lazy_test_program::impl : utils::noncopyable {
+struct engine::scheduler::lazy_test_program::impl {
     /// Whether the test cases list has been yet loaded or not.
     bool _loaded;
 
@@ -605,6 +609,11 @@ struct engine::scheduler::lazy_test_program::impl : utils::noncopyable {
         _scheduler_handle(scheduler_handle_)
     {
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructs a new test program.
@@ -654,7 +663,7 @@ scheduler::lazy_test_program::test_cases(void) const
 }
 
 /// Internal implementation for the result_handle class.
-struct engine::scheduler::result_handle::bimpl : utils::noncopyable {
+struct engine::scheduler::result_handle::bimpl {
     /// Generic executor exit handle for this result handle.
     executor::exit_handle generic;
 
@@ -683,6 +692,11 @@ struct engine::scheduler::result_handle::bimpl : utils::noncopyable {
         LD(F("Removing %s from all_exec_data") % generic.original_pid());
         all_exec_data.erase(generic.original_pid());
     }
+
+private:
+    /// Noncopyable
+    bimpl(const bimpl&) = delete;
+    bimpl& operator=(const bimpl&) = delete;
 };
 
 /// Constructor.
@@ -776,7 +790,7 @@ scheduler::result_handle::stderr_file(void) const
 }
 
 /// Internal implementation for the test_result_handle class.
-struct engine::scheduler::test_result_handle::impl : utils::noncopyable {
+struct engine::scheduler::test_result_handle::impl {
     /// Test program data for this test case.
     model::test_program_ptr test_program;
 
@@ -799,6 +813,11 @@ struct engine::scheduler::test_result_handle::impl : utils::noncopyable {
         test_result(test_result_)
     {
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.
@@ -845,7 +864,7 @@ scheduler::test_result_handle::test_result(void) const
 }
 
 /// Internal implementation for the scheduler_handle.
-struct engine::scheduler::scheduler_handle::impl : utils::noncopyable {
+struct engine::scheduler::scheduler_handle::impl {
     /// Generic executor instance encapsulated by this one.
     executor::executor_handle generic;
 
@@ -1076,6 +1095,11 @@ struct engine::scheduler::scheduler_handle::impl : utils::noncopyable {
 
         return handle;
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.

@@ -40,7 +40,6 @@
 #include "utils/format/macros.hpp"
 #include "utils/fs/exceptions.hpp"
 #include "utils/fs/path.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/optional.ipp"
 #include "utils/sanity.hpp"
 #include "utils/text/exceptions.hpp"
@@ -334,7 +333,7 @@ set(config::tree& tree, const std::string& key,
 } // anonymous namespace
 
 /// Internal implementation of the metadata class.
-struct model::metadata::impl : utils::noncopyable {
+struct model::metadata::impl {
     /// Metadata properties.
     config::tree props;
 
@@ -355,6 +354,11 @@ struct model::metadata::impl : utils::noncopyable {
         return (get_defaults().combine(props) ==
                 get_defaults().combine(other.props));
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.
@@ -665,7 +669,7 @@ model::operator<<(std::ostream& output, const metadata& object)
 }
 
 /// Internal implementation of the metadata_builder class.
-struct model::metadata_builder::impl : utils::noncopyable {
+struct model::metadata_builder::impl {
     /// Collection of requirements.
     config::tree props;
 
@@ -686,6 +690,11 @@ struct model::metadata_builder::impl : utils::noncopyable {
         built(false)
     {
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.

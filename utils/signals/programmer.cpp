@@ -36,7 +36,6 @@ extern "C" {
 
 #include "utils/format/macros.hpp"
 #include "utils/logging/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/sanity.hpp"
 #include "utils/signals/exceptions.hpp"
 
@@ -44,7 +43,7 @@ namespace utils {
 namespace signals {
 
 /// Internal implementation for the signals::programmer class.
-struct programmer::impl : utils::noncopyable {
+struct programmer::impl {
     /// The number of the signal managed by this programmer.
     int signo;
 
@@ -60,6 +59,11 @@ struct programmer::impl : utils::noncopyable {
     impl(const int signo_) : signo(signo_), programmed(false)
     {
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 } // namespace signals

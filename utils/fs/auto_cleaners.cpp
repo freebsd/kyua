@@ -32,7 +32,6 @@
 #include "utils/fs/operations.hpp"
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/sanity.hpp"
 #include "utils/signals/interrupts.hpp"
 
@@ -40,7 +39,7 @@ namespace fs = utils::fs;
 namespace signals = utils::signals;
 
 /// Shared implementation of the auto_directory.
-struct utils::fs::auto_directory::impl : utils::noncopyable {
+struct utils::fs::auto_directory::impl {
     /// The path to the directory being managed.
     fs::path _directory;
 
@@ -78,13 +77,18 @@ struct utils::fs::auto_directory::impl : utils::noncopyable {
             fs::rmdir(_directory);
         }
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructs a new auto_directory and grabs ownership of a directory.
 ///
 /// \param directory_ The directory to grab the ownership of.
 fs::auto_directory::auto_directory(const path& directory_) :
-    _pimpl(new impl(directory_))
+    _pimpl(std::make_shared<impl>(directory_))
 {
 }
 
@@ -143,7 +147,7 @@ fs::auto_directory::cleanup(void)
 }
 
 /// Shared implementation of the auto_file.
-struct utils::fs::auto_file::impl : utils::noncopyable {
+struct utils::fs::auto_file::impl {
     /// The path to the file being managed.
     fs::path _file;
 
@@ -180,12 +184,18 @@ struct utils::fs::auto_file::impl : utils::noncopyable {
             fs::unlink(_file);
         }
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructs a new auto_file and grabs ownership of a file.
 ///
 /// \param file_ The file to grab the ownership of.
-fs::auto_file::auto_file(const path& file_) : _pimpl(new impl(file_))
+fs::auto_file::auto_file(const path& file_) :
+    _pimpl(std::make_shared<impl>(file_))
 {
 }
 

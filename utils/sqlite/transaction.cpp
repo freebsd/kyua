@@ -28,7 +28,6 @@
 
 #include "utils/format/macros.hpp"
 #include "utils/logging/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/sanity.hpp"
 #include "utils/sqlite/database.hpp"
 #include "utils/sqlite/exceptions.hpp"
@@ -38,7 +37,7 @@
 namespace sqlite = utils::sqlite;
 
 /// Internal implementation for the transaction.
-struct utils::sqlite::transaction::impl : utils::noncopyable {
+struct utils::sqlite::transaction::impl {
     /// The database this transaction belongs to.
     database& db;
 
@@ -95,6 +94,11 @@ struct utils::sqlite::transaction::impl : utils::noncopyable {
         db.exec("ROLLBACK");
         status = impl::rolled_back_status;
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Initializes a transaction object.

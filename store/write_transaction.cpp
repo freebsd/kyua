@@ -48,7 +48,6 @@ extern "C" {
 #include "utils/format/macros.hpp"
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/optional.ipp"
 #include "utils/sanity.hpp"
 #include "utils/sqlite/database.hpp"
@@ -179,7 +178,7 @@ put_file(sqlite::database& db, const fs::path& path)
 } // anonymous namespace
 
 /// Internal implementation for a store write-only transaction.
-struct store::write_transaction::impl : utils::noncopyable {
+struct store::write_transaction::impl {
     /// The backend instance.
     store::write_backend& _backend;
 
@@ -198,6 +197,11 @@ struct store::write_transaction::impl : utils::noncopyable {
         _tx(backend_.database().begin_transaction())
     {
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Creates a new write-only transaction.

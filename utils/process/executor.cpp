@@ -54,7 +54,6 @@ extern "C" {
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
 #include "utils/logging/operations.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/optional.ipp"
 #include "utils/passwd.hpp"
 #include "utils/process/child.ipp"
@@ -116,7 +115,7 @@ utils::process::executor::detail::setup_child(
 }
 
 /// Internal implementation for the exec_handle class.
-struct utils::process::executor::exec_handle::impl : utils::noncopyable {
+struct utils::process::executor::exec_handle::impl {
     /// PID of the process being run.
     int pid;
 
@@ -177,6 +176,11 @@ struct utils::process::executor::exec_handle::impl : utils::noncopyable {
         (*state_owners)++;
         POST(*state_owners > 0);
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.
@@ -241,7 +245,7 @@ executor::exec_handle::stderr_file(void) const
 }
 
 /// Internal implementation for the exit_handle class.
-struct utils::process::executor::exit_handle::impl : utils::noncopyable {
+struct utils::process::executor::exit_handle::impl {
     /// Original PID of the terminated subprocess.
     ///
     /// Note that this PID is no longer valid and cannot be used on system
@@ -376,6 +380,11 @@ struct utils::process::executor::exit_handle::impl : utils::noncopyable {
         all_exec_handles.erase(original_pid);
         cleaned = true;
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.
@@ -515,7 +524,7 @@ executor::exit_handle::stderr_file(void) const
 ///
 /// Because the executor is a singleton, these essentially is a container for
 /// global variables.
-struct utils::process::executor::executor_handle::impl : utils::noncopyable {
+struct utils::process::executor::executor_handle::impl {
     /// Numeric counter of executed subprocesses.
     ///
     /// This is used to generate a unique identifier for each subprocess as an
@@ -696,6 +705,11 @@ struct utils::process::executor::executor_handle::impl : utils::noncopyable {
                                   data.stderr_file(), data._pimpl->state_owners,
                                   all_exec_handles)));
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructor.

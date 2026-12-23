@@ -30,7 +30,6 @@
 #include "model/test_case.hpp"
 #include "model/test_result.hpp"
 #include "utils/format/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/optional.ipp"
 #include "utils/text/operations.ipp"
 
@@ -40,7 +39,7 @@ using utils::none;
 using utils::optional;
 
 /// Internal implementation for a test_case.
-struct model::test_case::impl : utils::noncopyable {
+struct model::test_case::impl {
     /// Name of the test case; must be unique within the test program.
     std::string name;
 
@@ -103,6 +102,11 @@ struct model::test_case::impl : utils::noncopyable {
         return (name == other.name && get_metadata() == other.get_metadata() &&
                 fake_result == other.fake_result);
     }
+
+private:
+    /// Noncopyable
+    impl(const impl&) = delete;
+    impl& operator=(const impl&) = delete;
 };
 
 /// Constructs a new test case from an already-built impl oject.

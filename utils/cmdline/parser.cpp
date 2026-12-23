@@ -44,7 +44,6 @@ extern "C" {
 #include "utils/cmdline/exceptions.hpp"
 #include "utils/cmdline/options.hpp"
 #include "utils/format/macros.hpp"
-#include "utils/noncopyable.hpp"
 #include "utils/sanity.hpp"
 
 namespace cmdline = utils::cmdline;
@@ -52,7 +51,7 @@ namespace cmdline = utils::cmdline;
 namespace {
 
 /// Auxiliary data to call getopt_long(3).
-struct getopt_data : utils::noncopyable {
+struct getopt_data {
     /// Plain-text representation of the short options.
     ///
     /// This string follows the syntax expected by getopt_long(3) in the
@@ -64,6 +63,13 @@ struct getopt_data : utils::noncopyable {
 
     /// Auto-generated identifiers to be able to parse long options.
     std::map<int, const cmdline::base_option*> ids;
+
+    getopt_data(void) = default;
+
+private:
+    // Noncopyable
+    getopt_data(const getopt_data&) = delete;
+    getopt_data& operator=(const getopt_data&) = delete;
 };
 
 /// Converts a cmdline::options_vector to a getopt_data.
