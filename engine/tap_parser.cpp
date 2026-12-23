@@ -55,8 +55,8 @@ class tap_parser {
     /// Regular expression to match plan lines.
     text::regex _plan_regex;
 
-    /// Regular expression to match a TODO and extract the reason.
-    text::regex _todo_regex;
+    /// Recognize directives separately from words in the test description.
+    text::regex _directive_regex;
 
     /// Regular expression to match a SKIP and extract the reason.
     text::regex _skip_regex;
@@ -145,7 +145,7 @@ class tap_parser {
                 ++out_ok_count;
             } else {
                 INV(result_matches.get(1) == "not ok");
-                if (_todo_regex.match(line) || _skip_regex.match(line)) {
+                if (_directive_regex.match(line)) {
                     ++out_ok_count;
                 } else {
                     ++out_not_ok_count;
@@ -166,7 +166,8 @@ public:
     /// Sets up the TAP parser state.
     tap_parser(void) :
         _plan_regex(text::regex::compile("^([0-9]+)\\.\\.([0-9]+)", 2)),
-        _todo_regex(text::regex::compile("TODO[ \t]*(.*)$", 2, true)),
+        _directive_regex(text::regex::compile(
+            "^[^#]*#[[:space:]]*(TODO|SKIP|Skipped):?([[:space:]]|$)", 2, true)),
         _skip_regex(text::regex::compile("(SKIP|Skipped:?)[ \t]*(.*)$", 2,
                                          true)),
         _result_regex(text::regex::compile("^(not ok|ok)[ \t-]+[0-9]*", 1))

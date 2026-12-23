@@ -227,6 +227,28 @@ ATF_TEST_CASE_BODY(parse_tap_output__skip_and_todo_variants)
     ATF_REQUIRE_EQ(exp_summary, summary);
 }
 
+ATF_TEST_CASE_WITHOUT_HEAD(parse_tap_output__directive_in_description);
+ATF_TEST_CASE_BODY(parse_tap_output__directive_in_description)
+{
+    const engine::tap_summary failures =
+        do_parse("1..4\n"
+                 "not ok 1 - skiplist insertion\n"
+                 "not ok 2 - rejects TODO markers\n"
+                 "not ok 3 - check # SKIPlist\n"
+                 "not ok 4 - check # skipper\n");
+    ATF_REQUIRE_EQ(4U, failures.not_ok_count());
+
+    const engine::tap_summary directives =
+        do_parse("1..6\n"
+                 "not ok 1 - check # TODO\n"
+                 "not ok 2 - check # TODO: needs work\n"
+                 "not ok 3 - check # sKiP missing device\n"
+                 "not ok 4 - check #TODO\n"
+                 "not ok 5 - check #SKIP\n"
+                 "not ok 6 - check #\vSKIP: missing device\n");
+    ATF_REQUIRE_EQ(6U, directives.ok_count());
+}
+
 ATF_TEST_CASE_WITHOUT_HEAD(parse_tap_output__skip_all_with_reason);
 ATF_TEST_CASE_BODY(parse_tap_output__skip_all_with_reason)
 {
@@ -398,6 +420,7 @@ ATF_INIT_TEST_CASES(tcs)
     ATF_ADD_TEST_CASE(tcs, parse_tap_output__all_pass);
     ATF_ADD_TEST_CASE(tcs, parse_tap_output__some_fail);
     ATF_ADD_TEST_CASE(tcs, parse_tap_output__skip_and_todo_variants);
+    ATF_ADD_TEST_CASE(tcs, parse_tap_output__directive_in_description);
     ATF_ADD_TEST_CASE(tcs, parse_tap_output__skip_all_without_reason);
     ATF_ADD_TEST_CASE(tcs, parse_tap_output__skip_all_with_reason);
     ATF_ADD_TEST_CASE(tcs, parse_tap_output__skip_all_invalid);
