@@ -46,7 +46,7 @@ helper_abort_test_cases_list(int /* argc */, char** argv)
     for (const char* const* arg = argv; *arg != NULL; arg++) {
         if (std::strcmp(*arg, "-l") == 0) {
             std::cout << "Content-Type: application/X-atf-tp; "
-                         "version=\"1\"\n\n";
+                         "version=\"2\"\n\n";
             std::cout << "ident: foo\n";
         }
     }

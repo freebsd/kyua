@@ -44,6 +44,9 @@ namespace engine {
 model::metadata parse_atf_metadata(const model::properties_map&);
 model::test_cases_map parse_atf_list(std::istream&);
 
+constexpr int MIN_SUPPORTED_ATF_TP_VERSION = 1;
+constexpr int MAX_SUPPORTED_ATF_TP_VERSION = 2;
+
 } // namespace engine
 
 #endif // !defined(ENGINE_ATF_LIST_HPP)

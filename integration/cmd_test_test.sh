@@ -1053,9 +1053,9 @@ EOF
     utils_cp_helper bad_test_program crash_on_list
     echo 'I am not executable' >non_executable
 
-# NOLINTBEGIN
+    # NOLINTBEGIN
     cat >expout <<EOF
-crash_on_list:__test_cases_list__  ->  broken: Invalid header for test case list; expecting Content-Type for application/X-atf-tp version 1, got ''  [S.UUUs]
+crash_on_list:__test_cases_list__  ->  broken: Invalid header for test case list; expecting 'Content-Type: application/X-atf-tp; version="<number>"'; got ''  [S.UUUs]
 non_executable:__test_cases_list__  ->  broken: Permission denied to run test program  [S.UUUs]
 
 Results file id is $(utils_results_id)
@@ -1063,7 +1063,7 @@ Results saved to $(utils_results_file)
 
 0/2 passed (2 broken, 0 failed, 0 skipped)
 EOF
-# NOLINTEND
+    # NOLINTEND
     atf_check -s exit:1 -o file:expout -e empty kyua test
 }
 
