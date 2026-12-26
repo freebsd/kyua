@@ -75,6 +75,7 @@ public:
     const paths_set& required_files(void) const;
     const strings_set& required_kmods(void) const;
     const utils::units::bytes& required_memory(void) const;
+    const strings_set& required_os(void) const;
     const paths_set& required_programs(void) const;
     const std::string& required_user(void) const;
     const utils::datetime::delta& timeout(void) const;
@@ -111,6 +112,7 @@ public:
     metadata_builder& add_required_feature(const std::string&);
     metadata_builder& add_required_file(const utils::fs::path&);
     metadata_builder& add_required_kmod(const std::string&);
+    metadata_builder& add_required_os(const std::string&);
     metadata_builder& add_required_program(const utils::fs::path&);
 
     metadata_builder& set_allowed_architectures(const strings_set&);
@@ -127,6 +129,7 @@ public:
     metadata_builder& set_required_files(const paths_set&);
     metadata_builder& set_required_kmods(const strings_set&);
     metadata_builder& set_required_memory(const utils::units::bytes&);
+    metadata_builder& set_required_os(const strings_set&);
     metadata_builder& set_required_programs(const paths_set&);
     metadata_builder& set_required_user(const std::string&);
     metadata_builder& set_string(const std::string&, const std::string&);

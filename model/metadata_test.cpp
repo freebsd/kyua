@@ -57,6 +57,7 @@ ATF_TEST_CASE_BODY(defaults)
     ATF_REQUIRE(md.required_files().empty());
     ATF_REQUIRE(md.required_kmods().empty());
     ATF_REQUIRE_EQ(units::bytes(0), md.required_memory());
+    ATF_REQUIRE(md.required_os().empty());
     ATF_REQUIRE(md.required_programs().empty());
     ATF_REQUIRE(md.required_user().empty());
     ATF_REQUIRE(datetime::delta(300, 0) == md.timeout());
@@ -321,6 +322,7 @@ ATF_TEST_CASE_BODY(to_properties)
     props["required_files"] = "bar foo";
     props["required_kmods"] = "";
     props["required_memory"] = "1.00K";
+    props["required_os"] = "";
     props["required_programs"] = "";
     props["required_user"] = "";
     props["timeout"] = "300";
@@ -402,7 +404,8 @@ ATF_TEST_CASE_BODY(output__defaults)
                    "required_configs='', "
                    "required_disk_space='0', required_features='', "
                    "required_files='', required_kmods='', required_memory='0', "
-                   "required_programs='', required_user='', timeout='300'}",
+                   "required_os='', required_programs='', required_user='', "
+                   "timeout='300'}",
                    str.str());
 }
 
@@ -424,7 +427,8 @@ ATF_TEST_CASE_BODY(output__some_values)
         "required_configs='', "
         "required_disk_space='0', required_features='', "
         "required_files='bar foo', required_kmods='', required_memory='1.00K', "
-        "required_programs='', required_user='', timeout='300'}",
+        "required_os='', required_programs='', required_user='', "
+        "timeout='300'}",
         str.str());
 }
 

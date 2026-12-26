@@ -194,7 +194,8 @@ ATF_TEST_CASE_BODY(test_case__output)
         "is_exclusive='false', "
         "required_configs='', required_disk_space='0', required_features='', "
         "required_files='', required_kmods='', required_memory='0', "
-        "required_programs='', required_user='', timeout='300'}}",
+        "required_os='', required_programs='', required_user='', "
+        "timeout='300'}}",
         str.str());
 }
 
