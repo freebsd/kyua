@@ -2,27 +2,43 @@
 
 ## Changes in version 0.16.1
 
-**Released on 2026/12/XX.**
+**Released on 2026/12/28.**
 
 ### Summary
 
+This release contains:
+* Bugfixes for some longstanding issues in Kyua.
+* Test coverage improvements.
+* Support for the upcoming new ATF output metadata format, version 2. This
+  change is being made to support the new properties, `require_features` and
+  `require_os`.
 
+Many thanks to @adityamourya-hub, @dag-erling, @holmuk, and @vangyzen for their
+contributions this release!
 
 ### Bugfixes
 
-
+* #415: Replace flaky PID reuse reproducer with deterministic C++ tests
+* #419: Fix XML escaping of NUL and non-ASCII control characters
+* #438: fix: Refine new testcase: `:workdir_cleanup_failure`
 
 ### Developer Workflow Changes
 
+* #425: feat: sync CONTRIBUTING.md, et al, with copy in atf
+* #426: Tune when some CI workflows are run
+* #437: feat(ci): port over `distcheck` workflow/action from Lutok
+* #439: chore(ci): refactor jobs to improve runner efficiency
 
-
-### Feature Enhancements
-
-
-
-### Miscellaneous
+### Enhancements
 
 * #287: Test that `kyua test` reports work directory cleanup failures
+* #370: chore: Replace noncopyable with modern C++ idioms where possible
+* #423: Try even harder to delete directories
+* #424: Test that kyua test reports work directory cleanup failures
+* #427: feat: Add support for application/X-atf-tp version == 2
+* #433: Switch some uses of `new` to `std::make_unique`
+* #434: tap: Match directives only after the comment delimiter
+* #440: Introduce improvements from `add-require-feature` branch
 
 **Full Changelog**: https://github.com/freebsd/lutok/compare/kyua-0.16.0...kyua-0.16.1
 
