@@ -305,7 +305,7 @@ ATF:
 Whitespace-separated list of kernel module names that the test requires to
 be loaded before it can run.
 This requirement checking is platform-dependent.
-It is ignored for a non-supported platform.
+It is ignored on unsupported platforms.
 Supported platforms:
 .Fx .
 .Pp
