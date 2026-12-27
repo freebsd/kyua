@@ -54,9 +54,7 @@ public:
     }
 
     /// Destructor.
-    virtual ~reqs_checker()
-    {
-    }
+    virtual ~reqs_checker() = default;
 
     /// Run the checker.
     virtual std::string exec(const model::metadata&, const utils::config::tree&,

@@ -94,6 +94,59 @@ parse_properties(std::istream& input)
 
 } // anonymous namespace
 
+static void
+parse_metadata_property(model::metadata_builder& mdbuilder,
+                        const std::string& name, const std::string& value,
+                        int /* atf_metadata_version */)
+{
+    bool valid_property = true;
+
+    // Handle version-specific properties.
+    //
+    // TODO(ngie): link to developer document in freebsd/atf which describes
+    // when properties are/were added/modified/removed in ATF.
+
+    if (name == "descr") {
+        mdbuilder.set_string("description", value);
+    } else if (name == "has.cleanup") {
+        mdbuilder.set_string("has_cleanup", value);
+    } else if (name == "require.arch") {
+        mdbuilder.set_string("allowed_architectures", value);
+    } else if (name == "execenv") {
+        mdbuilder.set_string("execenv", value);
+    } else if (name == "execenv.jail.params") {
+        mdbuilder.set_string("execenv_jail_params", value);
+    } else if (name == "is.exclusive") {
+        mdbuilder.set_string("is_exclusive", value);
+    } else if (name == "require.config") {
+        mdbuilder.set_string("required_configs", value);
+    } else if (name == "require.diskspace") {
+        mdbuilder.set_string("required_disk_space", value);
+    } else if (name == "require.files") {
+        mdbuilder.set_string("required_files", value);
+    } else if (name == "require.kmods") {
+        mdbuilder.set_string("required_kmods", value);
+    } else if (name == "require.machine") {
+        mdbuilder.set_string("allowed_platforms", value);
+    } else if (name == "require.memory") {
+        mdbuilder.set_string("required_memory", value);
+    } else if (name == "require.progs") {
+        mdbuilder.set_string("required_programs", value);
+    } else if (name == "require.user") {
+        mdbuilder.set_string("required_user", value);
+    } else if (name == "timeout") {
+        mdbuilder.set_string("timeout", value);
+    } else if (name.length() > 2 && name.substr(0, 2) == "X-") {
+        mdbuilder.add_custom(name.substr(2), value);
+    } else {
+        valid_property = false;
+    }
+    if (!valid_property) {
+        throw engine::format_error(
+            F("Unknown test case metadata property '%s'") % name);
+    }
+}
+
 /// Parses the metadata of an ATF test case.
 ///
 /// \param props The properties (name/value string pairs) as provided by the
@@ -104,52 +157,15 @@ parse_properties(std::istream& input)
 /// \throw engine::format_error If the syntax of any of the properties is
 ///     invalid.
 model::metadata
-engine::parse_atf_metadata(const model::properties_map& props)
+engine::parse_atf_metadata(const model::properties_map& props,
+                           int atf_metadata_version)
 {
     model::metadata_builder mdbuilder;
 
     try {
-        for (model::properties_map::const_iterator iter = props.begin();
-             iter != props.end(); iter++) {
-            const std::string& name = (*iter).first;
-            const std::string& value = (*iter).second;
-
-            if (name == "descr") {
-                mdbuilder.set_string("description", value);
-            } else if (name == "has.cleanup") {
-                mdbuilder.set_string("has_cleanup", value);
-            } else if (name == "require.arch") {
-                mdbuilder.set_string("allowed_architectures", value);
-            } else if (name == "execenv") {
-                mdbuilder.set_string("execenv", value);
-            } else if (name == "execenv.jail.params") {
-                mdbuilder.set_string("execenv_jail_params", value);
-            } else if (name == "is.exclusive") {
-                mdbuilder.set_string("is_exclusive", value);
-            } else if (name == "require.config") {
-                mdbuilder.set_string("required_configs", value);
-            } else if (name == "require.diskspace") {
-                mdbuilder.set_string("required_disk_space", value);
-            } else if (name == "require.files") {
-                mdbuilder.set_string("required_files", value);
-            } else if (name == "require.kmods") {
-                mdbuilder.set_string("required_kmods", value);
-            } else if (name == "require.machine") {
-                mdbuilder.set_string("allowed_platforms", value);
-            } else if (name == "require.memory") {
-                mdbuilder.set_string("required_memory", value);
-            } else if (name == "require.progs") {
-                mdbuilder.set_string("required_programs", value);
-            } else if (name == "require.user") {
-                mdbuilder.set_string("required_user", value);
-            } else if (name == "timeout") {
-                mdbuilder.set_string("timeout", value);
-            } else if (name.length() > 2 && name.substr(0, 2) == "X-") {
-                mdbuilder.add_custom(name.substr(2), value);
-            } else {
-                throw engine::format_error(
-                    F("Unknown test case metadata property '%s'") % name);
-            }
+        for (const auto& [name, value] : props) {
+            parse_metadata_property(mdbuilder, name, value,
+                                    atf_metadata_version);
         }
     } catch (const config::error& e) {
         throw engine::format_error(e.what());
@@ -198,10 +214,10 @@ engine::parse_atf_list(std::istream& input)
             return std::nullopt;
     };
 
-    auto version = to_int(matches[1].str());
-    if (version == std::nullopt ||
-        (*version < MIN_SUPPORTED_ATF_TP_VERSION ||
-         *version > MAX_SUPPORTED_ATF_TP_VERSION)) {
+    auto atf_metadata_version = to_int(matches[1].str());
+    if (atf_metadata_version == std::nullopt ||
+        (*atf_metadata_version < MIN_SUPPORTED_ATF_TP_VERSION ||
+         *atf_metadata_version > MAX_SUPPORTED_ATF_TP_VERSION)) {
         throw format_error(F("Invalid/unsupported X-atf-tp version: %s") %
                            matches[1]);
     }
@@ -212,13 +228,6 @@ engine::parse_atf_list(std::istream& input)
                              "blank line, got '%s'") %
                            line);
 
-    // TODO(ngie): filter version specific properties.
-    //
-    // The horse is out of the barn currently for `require.kmods`, but it would
-    // be good to filter/parse `require.features`/`require.os` in the near
-    // future, and only pass along the appropriate properties with specific
-    // versions of the schema.
-
     model::test_cases_map_builder test_cases_builder;
     while (std::getline(input, line).good()) {
         const std::pair<std::string, std::string> ident = split_prop_line(line);
@@ -227,13 +236,16 @@ engine::parse_atf_list(std::istream& input)
                                "preceeded by the identifier");
 
         const model::properties_map props = parse_properties(input);
-        test_cases_builder.add(ident.second, parse_atf_metadata(props));
+        test_cases_builder.add(ident.second,
+                               parse_atf_metadata(props,
+                                                  *atf_metadata_version));
     }
     const model::test_cases_map test_cases = test_cases_builder.build();
     if (test_cases.empty()) {
-        // The scheduler interface also checks for the presence of at least one
-        // test case.  However, because the atf format itself requires one test
-        // case to be always present, we check for this condition here as well.
+        // The scheduler interface also checks for the presence of at least
+        // one test case.  However, because the atf format itself requires
+        // one test case to be always present, we check for this condition
+        // here as well.
         throw format_error("No test cases");
     }
     return test_cases;

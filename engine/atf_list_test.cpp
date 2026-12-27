@@ -49,7 +49,7 @@ ATF_TEST_CASE_WITHOUT_HEAD(parse_atf_metadata__defaults)
 ATF_TEST_CASE_BODY(parse_atf_metadata__defaults)
 {
     const model::properties_map properties;
-    const model::metadata md = engine::parse_atf_metadata(properties);
+    const model::metadata md = engine::parse_atf_metadata(properties, 2);
 
     const model::metadata exp_md = model::metadata_builder().build();
     ATF_REQUIRE_EQ(exp_md, md);
@@ -74,7 +74,7 @@ ATF_TEST_CASE_BODY(parse_atf_metadata__override_all)
     properties["X-foo"] = "value1";
     properties["X-bar"] = "value2";
     properties["X-baz-www"] = "value3";
-    const model::metadata md = engine::parse_atf_metadata(properties);
+    const model::metadata md = engine::parse_atf_metadata(properties, 2);
 
     const model::metadata exp_md =
         model::metadata_builder()
@@ -109,7 +109,7 @@ ATF_TEST_CASE_BODY(parse_atf_metadata__unknown)
     properties["foobar"] = "Some text";
 
     ATF_REQUIRE_THROW_RE(engine::format_error, "Unknown.*property.*'foobar'",
-                         engine::parse_atf_metadata(properties));
+                         engine::parse_atf_metadata(properties, 2));
 }
 
 ATF_TEST_CASE_WITHOUT_HEAD(parse_atf_list__empty);
