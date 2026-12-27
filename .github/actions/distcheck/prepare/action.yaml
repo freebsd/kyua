@@ -1,0 +1,66 @@
+---
+name: "'make distcheck' prepare composite action"
+description: "Prepare target host for 'make distcheck'"
+inputs:
+  atf_ref:
+    description: "Project ref to use when pulling ATF"
+    default: atf-0.27.1
+  atf_repo:
+    description: "Repo to pull ATF project from"
+    default: freebsd/atf
+  lutok_ref:
+    description: "Project ref to use when pulling Lutok"
+    default: lutok-0.7.1
+  lutok_repo:
+    description: "Repo to pull Lutok project from"
+    default: freebsd/lutok
+  prefix:
+    description: "The --prefix for dependencies"
+    required: true
+  shell:
+    description: "Shell to pass along to the appropriate steps"
+    default: bash
+runs:
+  using: "composite"
+  steps:
+    - name: Build Environment Dump
+      shell: ${{ inputs.shell }}
+      run: |
+        echo "uname -a: $(uname -a)"
+        echo "uname -m: $(uname -m)"
+        echo "uname -p: $(uname -p)"
+        env
+
+    - name: Checking out source (ATF)
+      uses: actions/checkout@v7
+      with:
+        repository: "${{ inputs.atf_repo }}"
+        ref: "${{ inputs.atf_ref }}"
+        path: atf-src
+
+    - name: Build and install (ATF)
+      shell: ${{ inputs.shell }}
+      run: |
+          export PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig"
+          (
+            cd atf-src &&
+            "${PROJECT_SRCDIR}/admin/ci-build/00_build_and_install_dep.sh"
+          )
+          rm -Rf atf-src
+
+    - name: Checking out source (Lutok)
+      uses: actions/checkout@v7
+      with:
+        repository: "${{ inputs.lutok_repo }}"
+        ref: "${{ inputs.lutok_ref }}"
+        path: lutok-src
+
+    - name: Build and install (Lutok)
+      shell: ${{ inputs.shell }}
+      run: |
+          export PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig"
+          (
+            cd lutok-src &&
+            "${PROJECT_SRCDIR}/admin/ci-build/00_build_and_install_dep.sh"
+          )
+          rm -Rf lutok-src/

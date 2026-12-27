@@ -1,0 +1,76 @@
+---
+name: "'make distcheck' run composite action"
+description: "Run 'make distcheck' on target host"
+inputs:
+  sanitize:
+    description: "Space delimited sanitizer options, e.g., 'asan lsan', etc."
+    default: ""
+  prefix:
+    description: "The --prefix for dependencies"
+    required: true
+  shell:
+    description: "Shell to pass along to the appropriate steps"
+    default: bash
+runs:
+  using: "composite"
+  steps:
+    - name: Configure
+      shell: ${{ inputs.shell }}
+      run: |
+        export PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig"
+
+        CFG_ARGS="--enable-atf --enable-developer "
+        CFG_ARGS="${CFG_ARGS}--disable-dependency-tracking --prefix=${PREFIX}"
+        for i in ${{ inputs.sanitize }}; do
+            CFG_ARGS="${CFG_ARGS} --enable-${i}"
+        done
+        cd "${PROJECT_SRCDIR}"
+        admin/ci-build/01_configure.sh ${CFG_ARGS}
+
+    - name: Run make distcheck (builds and tests)
+      shell: ${{ inputs.shell }}
+      run: |
+        export PKG_CONFIG_PATH="${PREFIX}/lib/pkgconfig"
+        export PATH="${PREFIX}/bin:${PATH}"
+
+        CFG_ARGS="--enable-atf --enable-developer "
+        CFG_ARGS="${CFG_ARGS} --disable-dependency-tracking --prefix=${PREFIX}"
+        for i in ${{ inputs.sanitize }}; do
+            CFG_ARGS="${CFG_ARGS} --enable-${i}"
+        done
+        cd "${PROJECT_SRCDIR}"
+        env "EXTRA_DISTCHECK_CONFIGURE_ARGS=${CFG_ARGS}" \
+            admin/ci-build/02_distcheck.sh
+
+    - name: Gather/Archive Logs and Reports
+      shell: ${{ inputs.shell }}
+      run: |
+        REPORTS_DIR="${PROJECT_SRCDIR}/reports"
+        mkdir -p "${REPORTS_DIR}"
+        (
+          cd "${REPORTS_DIR}"
+          mkdir -p build_logs
+          # Gather the distcheck failure log if the target failed.
+          # It's easier to ignore the failure than create yet another
+          # conditional variable step.
+          cp -a "${PROJECT_SRCDIR}"/[a-z]*-*/_build/sub/*.log \
+              build_logs/ 2>/dev/null || true
+          # Include the raw kyua logs.
+          cp -a ~/.kyua/logs kyua_logs
+          # Include the raw kyua results DBs.
+          cp -a ~/.kyua/store kyua_store
+        )
+        # Create an archive of the reports.
+        job_name_encoded=$(echo "${{ env.JOB_NAME }}" | tr ' ' '_')
+        tar -cvf "test-reports-${job_name_encoded}.tar" \
+            -C "${REPORTS_DIR}" .
+      if: ${{ ! cancelled() }}
+    - name: Archive Build Artifacts
+      uses: actions/upload-artifact@v7
+      with:
+        name: Test Report for ${{ env.JOB_NAME }}
+        path: test-reports-*.tar
+        compression-level: 0
+        retention-days: 10
+        overwrite: true
+      if: ${{ ! cancelled() }}

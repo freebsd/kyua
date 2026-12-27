@@ -1,0 +1,285 @@
+---
+# GitHub action to compile and test Kyua on supported platforms.
+#
+# Steps executed:
+# * Handle setup/preparation.
+# * Install binary packages or build packages from source (if needed).
+# * Execute the distcheck composite action.
+#
+# On FreeBSD we build with:
+# * latest clang from ports
+#     * The sanitizer libs for the base system compiler are installed in the
+#       wrong directory:
+#       https://bugs.freebsd.org/bugzilla/show_bug.cgi?id=297510 .
+# * ld from system
+#
+# On MacOS we build with:
+# * latest clang from brew (system provided clang lacks sanitizers).
+# * ld from system
+#
+
+name: Make distcheck
+"on":
+    pull_request:
+        branches:
+            - master
+    push:
+    workflow_dispatch:
+
+env:
+    PREFIX: ${{ github.workspace }}/root
+    PROJECT_SRCDIR: ${{ github.workspace }}/project-src
+
+permissions:
+    contents: read
+
+jobs:
+    GitHub-hosted:
+        # yamllint disable rule:line-length
+        name: ${{ matrix.os }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+        env:
+            AR: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ar }}
+            CC: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cc }}
+            CPP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cpp }}
+            CXX: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cxx }}
+            NM: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.nm }}
+            OBJDUMP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.objdump }}
+            RANLIB: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ranlib }}
+            STRIP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.strip }}
+            JOB_NAME: ${{ matrix.os }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+        # yamllint enable rule:line-length
+        runs-on: "${{ matrix.os }}"
+        strategy:
+            fail-fast: false
+            matrix:
+                os:
+                    - macos-latest
+                    # NB: ubuntu-24.04 was chosen semi-arbitrarily to ensure
+                    # uniqueness with the different strategies. There is no
+                    # doubt a better way to do this by restructuring the YAML,
+                    # but this works as desired for sure right now (*shrugs*).
+                    #
+                    # I really hate the blackbox nature of GHA's YAML parsing
+                    # logic.
+                    - ubuntu-24.04
+                    - ubuntu-26.04
+                include:
+                    # Use Homebrew LLVM 22+ for the ASan initialization fix on
+                    # macOS: https://github.com/llvm/llvm-project/pull/192082 .
+                    - os: macos-latest
+                      toolchain:
+                          compiler: clang-22
+                          bindir: /opt/homebrew/opt/llvm@22/bin
+                          ar: llvm-ar
+                          cc: clang
+                          cpp: clang-cpp
+                          cxx: clang++
+                          nm: llvm-nm
+                          objdump: llvm-objdump
+                          ranlib: llvm-ranlib
+                          strip: llvm-strip
+                      pkgs:
+                          - autoconf
+                          - automake
+                          - libtool
+                          - llvm@22
+                          - lua
+                          - pkgconf
+                      build-dependencies-from-source: true
+                    - os: ubuntu-24.04
+                      toolchain:
+                          compiler: gcc-14
+                          bindir: /usr/bin
+                          ar: gcc-ar-14
+                          cc: gcc-14
+                          cpp: cpp-14
+                          cxx: g++-14
+                          nm: gcc-nm-14
+                          objdump: objdump
+                          ranlib: gcc-ranlib-14
+                          strip: gcc-strip-14
+                      pkgs:
+                          - autoconf
+                          - automake
+                          - gcc-14
+                          - libtool
+                          - lua5.4
+                          - liblua5.4-dev
+                          - pkgconf
+                          - libsqlite3-dev
+                      build-dependencies-from-source: true
+                    - os: ubuntu-26.04
+                      toolchain:
+                          compiler: clang-22
+                          bindir: /usr/lib/llvm-22/bin
+                          ar: llvm-ar
+                          cc: clang
+                          cpp: clang-cpp
+                          cxx: clang++
+                          nm: llvm-nm
+                          objdump: llvm-objdump
+                          ranlib: llvm-ranlib
+                          strip: llvm-strip
+                      pkgs:
+                          - autoconf
+                          - automake
+                          - clang-22
+                          - libclang-rt-22-dev  # sanitizer libs
+                          - libtool
+                          - llvm-22
+                          - lua5.4
+                          - liblua5.4-dev
+                          - pkgconf
+                          - libsqlite3-dev
+                      build-dependencies-from-source: true
+                sanitize:
+                    - []
+                    - ["asan", "lsan", "ubsan"]
+
+        steps:
+            - name: Install base dependencies (macOS)
+              if: runner.os == 'macOS'
+              run: |
+                  brew update --quiet || true
+                  brew install -q ${{ join(matrix.pkgs, ' ') }}
+                  brew cleanup --scrub
+                  brew list -1
+                  rm -Rf "$(brew --cache)"
+
+            - name: Install base dependencies (Ubuntu)
+              if: runner.os == 'Linux'
+              run: |
+                  sudo apt update --quiet
+                  sudo apt --quiet -y --no-install-suggests \
+                      --no-install-recommends install \
+                      ${{ join(matrix.pkgs, ' ') }}
+
+            - name: Checking out Project source
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 10
+                  path: project-src
+
+            - uses: ./project-src/.github/actions/distcheck/prepare
+              timeout-minutes: 30
+              if: ${{ matrix.build-dependencies-from-source }}
+
+            - uses: ./project-src/.github/actions/distcheck/run
+              timeout-minutes: 30
+              with:
+                  sanitize: ${{ join(matrix.sanitize, ' ') }}
+
+    FreeBSD:
+        # yamllint disable rule:line-length
+        name: FreeBSD ${{ matrix.release }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+        env:
+            AR: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ar }}
+            CC: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cc }}
+            CPP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cpp }}
+            CXX: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.cxx }}
+            NM: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.nm }}
+            OBJDUMP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.objdump }}
+            RANLIB: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.ranlib }}
+            STRIP: ${{ matrix.toolchain.bindir }}/${{ matrix.toolchain.strip }}
+            JOB_NAME: FreeBSD ${{ matrix.release }} ${{ matrix.toolchain.compiler }} ${{ join(matrix.sanitize, '+') }}
+        # yamllint enable rule:line-length
+        runs-on: ubuntu-latest
+        strategy:
+            fail-fast: false
+            matrix:
+                include:
+                    - toolchain:
+                          compiler: clang-22
+                          bindir: /usr/local/bin
+                          ar: llvm-ar22
+                          cc: clang22
+                          cpp: clang-cpp22
+                          cxx: clang++22
+                          nm: llvm-nm22
+                          objdump: llvm-objdump22
+                          ranlib: llvm-ranlib22
+                          strip: llvm-strip22
+                      pkgs:
+                          - autoconf
+                          - automake
+                          - git
+                          - libtool
+                          - llvm22
+                          - lua55
+                          - m4
+                          - pkgconf
+                          - sqlite3
+                          - sudo
+                      build-dependencies-from-source: true
+                      release: 14.5
+                    - toolchain:
+                          compiler: clang-22
+                          bindir: /usr/local/bin
+                          ar: llvm-ar22
+                          cc: clang22
+                          cpp: clang-cpp22
+                          cxx: clang++22
+                          nm: llvm-nm22
+                          objdump: llvm-objdump22
+                          ranlib: llvm-ranlib22
+                          strip: llvm-strip22
+                      pkgs:
+                          - autoconf
+                          - automake
+                          - git
+                          - libtool
+                          - llvm22
+                          - lua55
+                          - m4
+                          - pkgconf
+                          - sqlite3
+                          - sudo
+                      build-dependencies-from-source: true
+                      release: 15.1
+                release:
+                    - 14.5
+                    - 15.1
+                sanitize:
+                    - []
+                    # FreeBSD lacks LSAN support
+                    - ["asan", "ubsan"]
+
+        steps:
+            - name: Checking out Project source
+              uses: actions/checkout@v7
+              with:
+                  fetch-depth: 10
+                  path: project-src
+
+            - name: Start FreeBSD ${{ matrix.release }} VM
+              # yamllint disable-line rule:line-length
+              uses: vmactions/freebsd-vm@811efaaac0668df8bfb8308c3ec997b5ab50037b  # v1.6.0
+              with:
+                  # yamllint disable-line rule:line-length
+                  envs: 'ATF_SRCDIR KYUA_SRCDIR LUTOK_SRCDIR PREFIX PROJECT_SRCDIR AR CC CPP CXX NM OBJDUMP RANLIB STRIP JOB_NAME'
+                  prepare: |
+                      pkg update
+                      pkg install -y ${{ join(matrix.pkgs, ' ') }}
+                      # Set up sudo no password for :wheel.
+                      echo '%wheel ALL=(ALL:ALL) NOPASSWD: ALL' > \
+                          /usr/local/etc/sudoers.d/wheel-no-password
+                  release: "${{ matrix.release }}"
+                  # NB: I tried nfs (failed when running chflags) and sshfs
+                  # (could not find files/directories when running configure)
+                  # to no avail here. This may change in the future, but for
+                  # now use rsync.
+                  # - ngie (2026-08-16)
+                  sync: rsync
+                  sync-time: true
+
+            - uses: ./project-src/.github/actions/distcheck/prepare
+              timeout-minutes: 30
+              if: ${{ matrix.build-dependencies-from-source }}
+              with:
+                  shell: freebsd {0}
+
+            - uses: ./project-src/.github/actions/distcheck/run
+              timeout-minutes: 30
+              with:
+                  sanitize: ${{ join(matrix.sanitize, ' ') }}
+                  shell: freebsd {0}
