@@ -14,6 +14,12 @@ inputs:
 runs:
   using: "composite"
   steps:
+    - name: Clean workspace
+      shell: ${{ inputs.shell }}
+      run: |
+        cd "${PROJECT_SRCDIR}"
+        ./admin/clean-all.sh || :
+
     - name: Configure
       shell: ${{ inputs.shell }}
       run: |
@@ -42,6 +48,7 @@ runs:
         env "EXTRA_DISTCHECK_CONFIGURE_ARGS=${CFG_ARGS}" \
             admin/ci-build/02_distcheck.sh
 
+    # yamllint disable rule:line-length
     - name: Gather/Archive Logs and Reports
       shell: ${{ inputs.shell }}
       run: |
@@ -61,14 +68,17 @@ runs:
           cp -a ~/.kyua/store kyua_store
         )
         # Create an archive of the reports.
-        job_name_encoded=$(echo "${{ env.JOB_NAME }}" | tr ' ' '_')
+        job_name_encoded=$(echo "${{ env.JOB_NAME }} ${{ join(inputs.sanitize, '_') }}" | tr ' ' '_')
         tar -cvf "test-reports-${job_name_encoded}.tar" \
             -C "${REPORTS_DIR}" .
+        rm -Rf "${REPORTS_DIR}"
       if: ${{ ! cancelled() }}
+    # yamllint enable rule:line-length
     - name: Archive Build Artifacts
       uses: actions/upload-artifact@v7
       with:
-        name: Test Report for ${{ env.JOB_NAME }}
+        # yamllint disable-line rule:line-length
+        name: Test Report for ${{ env.JOB_NAME }} ${{ join(inputs.sanitize, '+') }}
         path: test-reports-*.tar
         compression-level: 0
         retention-days: 10
