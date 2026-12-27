@@ -83,29 +83,33 @@ workdir_cleanup_failure_head() {
     atf_set require.user unprivileged
 }
 workdir_cleanup_failure_body() {
-    cat >Kyuafile <<EOF
+    atf_check mkdir tmp
+
+    local test_tmpdir="$(realpath tmp)"
+    local temp_kyuafile="${test_tmpdir}/Kyuafile"
+    cat >"${temp_kyuafile}" <<EOF
 syntax(2)
 test_suite("integration")
 plain_test_program{name="helper"}
 EOF
 
     # rm_r restores permissions inside the control directory.  Revoke
-    # write access to its parent instead, only in our private TMPDIR.
-    atf_check mkdir tmp
-    test_tmpdir="$(realpath tmp)"
-    export TMPDIR="${test_tmpdir}"
-    cat >helper <<EOF
+    # write access to its parent (`${test_tempdir}`) instead to make sure that
+    # the work directories are properly removed.
+    cat > "${test_tmpdir}/helper" <<EOF
 #!/bin/sh
 chmod -Rf -w "${test_tmpdir}"
 EOF
-    chmod +x helper
+    chmod +x "${test_tmpdir}/helper"
 
     atf_check -s exit:1 -e ignore \
         -o match:"helper:main  ->  broken: Failed to clean up" \
-        -o match:"0/1 passed \(1 broken," kyua test
+        -o match:"0/1 passed \(1 broken," \
+        env TMPDIR="${test_tmpdir}" kyua test -k "${temp_kyuafile}"
 }
 workdir_cleanup_failure_cleanup() {
-    chmod -Rf +w "${TMPDIR:=tmp}"
+    chmod -Rf +w tmp
+    rm -Rf tmp
 }
 
 
