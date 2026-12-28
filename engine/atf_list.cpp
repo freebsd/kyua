@@ -142,6 +142,8 @@ parse_metadata_property(model::metadata_builder& mdbuilder,
         if (2 <= atf_metadata_version) {
             if (name == "require.features") {
                 mdbuilder.set_string("required_features", value);
+            } else if (name == "require.os") {
+                mdbuilder.set_string("required_os", value);
             } else {
                 valid_property = false;
             }

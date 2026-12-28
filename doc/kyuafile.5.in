@@ -327,6 +327,11 @@ Amount of physical memory that the test needs to run successfully.
 .Pp
 ATF:
 .Va require.memory
+.It Va required_os
+Whitespace-separated list of targeted operating systems for a given test.
+.Pp
+ATF:
+.Va required.os
 .It Va required_programs
 Whitespace-separated list of basenames or absolute paths pointing to executable
 binaries that the test requires to exist before it can run.

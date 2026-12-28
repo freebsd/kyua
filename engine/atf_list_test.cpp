@@ -70,6 +70,7 @@ ATF_TEST_CASE_BODY(parse_atf_metadata__override_all)
     properties["require.kmods"] = "baz zab";
     properties["require.machine"] = "amd64";
     properties["require.memory"] = "1m";
+    properties["require.os"] = "myOS theirOS";
     properties["require.progs"] = "/bin/ls svn";
     properties["require.user"] = "root";
     properties["timeout"] = "123";
@@ -95,6 +96,8 @@ ATF_TEST_CASE_BODY(parse_atf_metadata__override_all)
             .add_required_file(fs::path("/dir/file2"))
             .add_required_kmod("baz")
             .add_required_kmod("zab")
+            .add_required_os("myOS")
+            .add_required_os("theirOS")
             .add_required_program(fs::path("/bin/ls"))
             .add_required_program(fs::path("svn"))
             .set_description("Some text")

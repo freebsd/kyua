@@ -68,6 +68,7 @@ static const char* const default_metadata = "allowed_architectures is empty\n"
                                             "required_files is empty\n"
                                             "required_kmods is empty\n"
                                             "required_memory = 0\n"
+                                            "required_os is empty\n"
                                             "required_programs is empty\n"
                                             "required_user is empty\n"
                                             "timeout = 300\n";
@@ -88,6 +89,7 @@ static const char* const overriden_metadata =
     "required_files is empty\n"
     "required_kmods is empty\n"
     "required_memory = 0\n"
+    "required_os is empty\n"
     "required_programs is empty\n"
     "required_user is empty\n"
     "timeout = 5678\n";
@@ -216,8 +218,8 @@ ATF_TEST_CASE_BODY(junit_metadata__overrides)
         "required_configs = config1\n" + "required_disk_space = 456\n" +
         "required_features is empty\n" + "required_files = file1\n" +
         "required_kmods is empty\n" + "required_memory = 123\n" +
-        "required_programs = prog1\n" + "required_user = root\n" +
-        "timeout = 10\n";
+        "required_os is empty\n" + "required_programs = prog1\n" +
+        "required_user = root\n" + "timeout = 10\n";
 
     ATF_REQUIRE_EQ(expected, drivers::junit_metadata(metadata));
 }

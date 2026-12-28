@@ -236,6 +236,7 @@ init_tree(config::tree& tree)
     tree.define<paths_set_node>("required_files");
     tree.define<config::strings_set_node>("required_kmods");
     tree.define<bytes_node>("required_memory");
+    tree.define<config::strings_set_node>("required_os");
     tree.define<paths_set_node>("required_programs");
     tree.define<user_node>("required_user");
     tree.define<delta_node>("timeout");
@@ -264,6 +265,8 @@ set_defaults(config::tree& tree)
     tree.set<paths_set_node>("required_files", model::paths_set());
     tree.set<config::strings_set_node>("required_kmods", model::strings_set());
     tree.set<bytes_node>("required_memory", units::bytes(0));
+    tree.set<config::strings_set_node>("required_os",
+                                       model::strings_set());
     tree.set<paths_set_node>("required_programs", model::paths_set());
     tree.set<user_node>("required_user", "");
     // TODO(jmmv): We shouldn't be setting a default timeout like this.  See
@@ -588,6 +591,21 @@ model::metadata::required_memory(void) const
     }
 }
 
+/// Returns the target operating systems needed to run the test.
+///
+/// \return Set of required operating systems.
+const model::strings_set&
+model::metadata::required_os(void) const
+{
+    if (_pimpl->props.is_set("required_os")) {
+        return _pimpl->props.lookup<config::strings_set_node>(
+            "required_os");
+    } else {
+        return get_defaults().lookup<config::strings_set_node>(
+            "required_os");
+    }
+}
+
 /// Returns the list of programs needed by the test.
 ///
 /// \return Set of paths.
@@ -870,6 +888,27 @@ model::metadata_builder::add_required_kmod(const std::string& var)
     return *this;
 }
 
+/// Accumulates an additional required operating system.
+///
+/// \param var The OS name.
+///
+/// \return A reference to this builder.
+///
+/// \throw model::error If the value is invalid.
+model::metadata_builder&
+model::metadata_builder::add_required_os(const std::string& var)
+{
+    if (!_pimpl->props.is_set("required_os")) {
+        _pimpl->props.set<config::strings_set_node>(
+            "required_os",
+            get_defaults().lookup<config::strings_set_node>(
+                "required_os"));
+    }
+    lookup_rw<config::strings_set_node>(_pimpl->props, "required_os")
+        .insert(var);
+    return *this;
+}
+
 /// Accumulates an additional required program.
 ///
 /// \param path The path to the program.
@@ -1087,6 +1126,21 @@ model::metadata_builder&
 model::metadata_builder::set_required_memory(const units::bytes& bytes)
 {
     set<bytes_node>(_pimpl->props, "required_memory", bytes);
+    return *this;
+}
+
+/// Sets the list of required operating systems.
+///
+/// \param vars Set of required operating systems.
+///
+/// \return A reference to this builder.
+///
+/// \throw model::error If the value is invalid.
+model::metadata_builder&
+model::metadata_builder::set_required_os(
+    const model::strings_set& os_name)
+{
+    set<config::strings_set_node>(_pimpl->props, "required_os", os_name);
     return *this;
 }
 

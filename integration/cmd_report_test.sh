@@ -261,6 +261,7 @@ Metadata:
     required_files is empty
     required_kmods is empty
     required_memory = 0
+    required_os is empty
     required_programs is empty
     required_user is empty
     timeout = 300
