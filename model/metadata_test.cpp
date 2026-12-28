@@ -53,6 +53,7 @@ ATF_TEST_CASE_BODY(defaults)
     ATF_REQUIRE(!md.is_exclusive());
     ATF_REQUIRE(md.required_configs().empty());
     ATF_REQUIRE_EQ(units::bytes(0), md.required_disk_space());
+    ATF_REQUIRE(md.required_features().empty());
     ATF_REQUIRE(md.required_files().empty());
     ATF_REQUIRE(md.required_kmods().empty());
     ATF_REQUIRE_EQ(units::bytes(0), md.required_memory());
@@ -316,6 +317,7 @@ ATF_TEST_CASE_BODY(to_properties)
     props["is_exclusive"] = "false";
     props["required_configs"] = "";
     props["required_disk_space"] = "0";
+    props["required_features"] = "";
     props["required_files"] = "bar foo";
     props["required_kmods"] = "";
     props["required_memory"] = "1.00K";
@@ -398,8 +400,8 @@ ATF_TEST_CASE_BODY(output__defaults)
                    "description='', execenv='', execenv_jail_params='', "
                    "has_cleanup='false', is_exclusive='false', "
                    "required_configs='', "
-                   "required_disk_space='0', required_files='', "
-                   "required_kmods='', required_memory='0', "
+                   "required_disk_space='0', required_features='', "
+                   "required_files='', required_kmods='', required_memory='0', "
                    "required_programs='', required_user='', timeout='300'}",
                    str.str());
 }
@@ -420,8 +422,8 @@ ATF_TEST_CASE_BODY(output__some_values)
         "description='', execenv='', execenv_jail_params='', "
         "has_cleanup='false', is_exclusive='true', "
         "required_configs='', "
-        "required_disk_space='0', required_files='bar foo', "
-        "required_kmods='', required_memory='1.00K', "
+        "required_disk_space='0', required_features='', "
+        "required_files='bar foo', required_kmods='', required_memory='1.00K', "
         "required_programs='', required_user='', timeout='300'}",
         str.str());
 }

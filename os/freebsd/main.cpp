@@ -32,6 +32,7 @@
 #include "os/freebsd/execenv_jail_manager.hpp"
 #include "os/freebsd/main.hpp"
 #include "os/freebsd/prepare_kmods.hpp"
+#include "os/freebsd/reqs_checker_features.hpp"
 #include "os/freebsd/reqs_checker_kmods.hpp"
 
 namespace execenv = engine::execenv;
@@ -56,6 +57,8 @@ freebsd::main(const int, const char* const* const)
 #ifdef __FreeBSD__
     engine::register_reqs_checker(
         std::make_shared<freebsd::reqs_checker_kmods>());
+    engine::register_reqs_checker(
+        std::make_shared<freebsd::reqs_checker_features>());
 
     prepare::register_handler(std::make_shared<freebsd::prepare_kmods>());
 #endif
