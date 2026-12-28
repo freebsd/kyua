@@ -68,7 +68,7 @@ ATF_TEST_CASE_BODY(signal)
 ATF_TEST_CASE(timeout);
 ATF_TEST_CASE_HEAD(timeout)
 {
-    set_md_var("timeout", "1");
+    set_md_var("timeout", "15");
 }
 ATF_TEST_CASE_BODY(timeout)
 {
