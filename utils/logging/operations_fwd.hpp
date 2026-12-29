@@ -40,6 +40,7 @@ namespace logging {
 /// This enumeration must be sorted from the most severe message to the least
 /// severe.
 enum level {
+    level_off = -1, ///< Disables logging.
     level_error = 0,
     level_warning,
     level_info,

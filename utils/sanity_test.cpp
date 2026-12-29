@@ -233,6 +233,19 @@ crash_handler_test(void)
     ATF_REQUIRE(!atf::utils::grep_file("After signal", Stdout_File.str()));
 }
 
+ATF_TEST_CASE_WITHOUT_HEAD(install_crash_handlers__no_log);
+ATF_TEST_CASE_BODY(install_crash_handlers__no_log)
+{
+    const process::status status = run_test([] {
+        utils::install_crash_handlers("");
+        ::kill(::getpid(), SIGABRT);
+    });
+    ATF_REQUIRE(status.signaled());
+    ATF_REQUIRE_EQ(SIGABRT, status.termsig());
+    ATF_REQUIRE(atf::utils::grep_file("Fatal signal", Stderr_File.str()));
+    ATF_REQUIRE(!atf::utils::grep_file("[Ll]og file", Stderr_File.str()));
+}
+
 ATF_TEST_CASE_WITHOUT_HEAD(install_crash_handlers__sigabrt);
 ATF_TEST_CASE_BODY(install_crash_handlers__sigabrt)
 {
@@ -265,6 +278,7 @@ ATF_INIT_TEST_CASES(tcs)
     ATF_ADD_TEST_CASE(tcs, unreachable__default_message);
     ATF_ADD_TEST_CASE(tcs, unreachable__custom_message);
 
+    ATF_ADD_TEST_CASE(tcs, install_crash_handlers__no_log);
     ATF_ADD_TEST_CASE(tcs, install_crash_handlers__sigabrt);
     ATF_ADD_TEST_CASE(tcs, install_crash_handlers__sigbus);
     ATF_ADD_TEST_CASE(tcs, install_crash_handlers__sigsegv);

@@ -40,6 +40,7 @@
 namespace utils {
 namespace logging {
 
+void disable(void);
 fs::path generate_log_name(const fs::path&, const std::string&);
 void log(const level, const char*, const int, const std::string&);
 void set_inmemory(void);
