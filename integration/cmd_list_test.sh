@@ -253,7 +253,7 @@ first:skip (integration-1)
 subdir/fourth:fail (integration-2)
 EOF
     atf_check -s exit:0 -o file:expout -e empty kyua list \
-        -v -k "$(pwd)/root/Kyuafile" first subdir/fourth:fail
+        -v -k "${PWD}/root/Kyuafile" first subdir/fourth:fail
 }
 
 
@@ -554,12 +554,17 @@ atf_test_program{name="i-am-missing"}
 EOF
     echo 'I should not be touched because the Kyuafile is bogus' >subdir/ok
 
-# NOLINTBEGIN
-    cat >experr <<EOF
-kyua: E: Load of 'Kyuafile' failed: .*Non-existent test program 'subdir/i-am-missing'.
-EOF
-# NOLINTEND
-    atf_check -s exit:2 -o empty -e "match:$(cat experr)" kyua list
+    local experr="kyua: E: Load of 'Kyuafile' failed: .*"
+    experr="${experr}Non-existent test program 'subdir/i-am-missing'."
+    atf_check -s exit:2 -o empty -e "match:${experr}" kyua list
+}
+
+
+utils_test_case invalid_tmpdir
+invalid_tmpdir_body() {
+    echo "syntax(2)" >Kyuafile
+    atf_check -s exit:2 -o empty -e match:"/missing-tmpdir/" \
+        env TMPDIR="${PWD}/missing-tmpdir" kyua list
 }
 
 
@@ -597,4 +602,6 @@ atf_init_test_cases() {
     atf_add_test_case bogus_kyuafile
     atf_add_test_case bogus_test_program
     atf_add_test_case missing_test_program
+
+    atf_add_test_case invalid_tmpdir
 }
