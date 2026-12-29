@@ -41,7 +41,7 @@ find_sources() {
     fi
 
     (
-        cd "${srcdir}"
+        cd "${srcdir}" &&
         find . -type f -a \
                   \! -path "*/.git/*" \
                   \! -path "*/.deps/*" \
