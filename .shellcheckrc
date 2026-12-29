@@ -1,0 +1,13 @@
+# Allow opening any 'source'd file, even if not specified as input
+external-sources=true
+
+# Disable bashisms and zshisms. Enable everything else.
+enable=all
+disable=SC2292,SC2338
+
+# Assume we're working with dash by default to catch any obvious portability
+# issues.
+#
+# This flags false positives with some idioms - but by and large it's the best
+# bet for checking for portability.
+shell=dash

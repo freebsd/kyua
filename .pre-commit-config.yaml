@@ -21,7 +21,30 @@ repos:
     rev: v4.7.0
     hooks:
       - id: validate_manifest
+  - repo: https://codeberg.org/ngie/mandoc-precommit
+    rev: v1.0.0
+    hooks:
+      - id: mandoc-lint
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
     hooks:
       - id: yamllint
+  - repo: local
+    hooks:
+      - id: legacy-style-checks
+        name: Legacy Style Checks
+        entry: ./admin/check-style.sh
+        language: unsupported_script
+        pass_filenames: true
+        types_or: [c, c++, makefile, shell]
+      # The standard shellcheck pre-commit hook provided by koalaman relies on
+      # Docker, which doesn't work on many platforms, e.g., FreeBSD.
+      - id: shellcheck
+        name: shellcheck
+        description: Run shellcheck
+        language: unsupported
+        entry: shellcheck
+        args: ["--rcfile", ".shellcheckrc"]
+        types: [shell]
+        # Shellcheck can detect sourced files this way.
+        require_serial: true
