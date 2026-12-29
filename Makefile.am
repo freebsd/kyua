@@ -35,7 +35,8 @@ CODE_COVERAGE_DIRS =
 TESTS_ENVIRONMENT = PKG_CONFIG_PATH=$(prefix)/lib/pkgconfig
 
 if HAVE_ASAN
-# NB: the trailing comma is intentional. I hate automake not allowing `:=` use on subsequent lines.
+# NB: the trailing comma is intentional. I hate automake not allowing `:=` use
+# on subsequent lines.
 if HAVE_LSAN
 ASAN_LEAK_OPTIONS = detect_leaks=1,
 else
@@ -46,9 +47,11 @@ endif
 ASAN_OPTIONS = ${ASAN_LEAK_OPTIONS}allocator_may_return_null=1
 TESTS_ENVIRONMENT+= ASAN_OPTIONS=${ASAN_OPTIONS}
 endif
+# NOLINTBEGIN
 if HAVE_UBSAN
 TESTS_ENVIRONMENT+= UBSAN_OPTIONS=print_stacktrace=1:halt_on_error=1:report_error_type=1
 endif
+# NOLINTEND
 
 ACLOCAL_AMFLAGS = -I m4
 
@@ -79,7 +82,6 @@ tests_top_DATA = Kyuafile
 EXTRA_DIST += $(tests_top_DATA)
 endif
 
-include admin/Makefile.am.inc
 include bootstrap/Makefile.am.inc
 include cli/Makefile.am.inc
 include doc/Makefile.am.inc
@@ -136,6 +138,7 @@ check-kyua: $(CHECK_KYUA_DEPS)
 	    exit 1; \
 	fi
 
+# NOLINTBEGIN
 INSTALLCHECK_TARGETS =
 PHONY_TARGETS += installcheck-kyua
 INSTALLCHECK_TARGETS += dump-ulimits installcheck-kyua
@@ -146,15 +149,17 @@ installcheck-kyua:
 	echo $${ret}; \
 	if [ -n "$$JUNIT_OUTPUT" ]; then \
 	    cd $(pkgtestsdir) && $(TESTS_ENVIRONMENT) \
-		    $(KYUA) --config='$(KYUA_CONFIG_FILE_FOR_CHECK)' \
-		    report-junit --output="$$JUNIT_OUTPUT"; \
-	    sed -i '.orig' 's/encoding="iso-8859-1"/encoding="utf-8"/' "$$JUNIT_OUTPUT"; \
+		$(KYUA) --config='$(KYUA_CONFIG_FILE_FOR_CHECK)' \
+		report-junit --output="$$JUNIT_OUTPUT"; \
+	    sed -i '.orig' 's/encoding="iso-8859-1"/encoding="utf-8"/' \
+	        "$$JUNIT_OUTPUT"; \
 	    rm -f "$$JUNIT_OUTPUT.orig"; \
 	fi; \
 	cd $(pkgtestsdir) && $(INSTALLCHECK_ENVIRONMENT) $(TESTS_ENVIRONMENT) \
 	    kyua --config='$(KYUA_CONFIG_FILE_FOR_CHECK)' report \
 	    --verbose --results-filter=broken,failed; \
 	exit $${ret}
+# NOLINTEND
 
 if CODE_COVERAGE
 CODE_COVERAGE_EXCLUDES = '/usr/include/*' '/usr/local/include/*'
@@ -163,7 +168,7 @@ EXTRA_GENHTML_ARGS ?=
 INSTALLCHECK_TARGETS+=	installcheck-kyua-lcov
 
 installcheck-kyua-lcov: installcheck-kyua
-	mkdir -p $(CODE_COVERAGE_OUTPUT_DIR)/html
+	$(MKDIR_P) $(CODE_COVERAGE_OUTPUT_DIR)/html
 	$(LCOV) --capture --directory $(srcdir) \
 	    --output-file $(CODE_COVERAGE_OUTPUT_DIR)/lcov.info
 	$(LCOV) --remove $(CODE_COVERAGE_OUTPUT_DIR)/lcov.info \

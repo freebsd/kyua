@@ -1,0 +1,127 @@
+---
+# This workflow file dynamically triggers other workflows based on changed file
+# content.
+#
+# The workflows are triggered in priority order in terms of cost:
+# - file lint workflows
+#   - Will flag potential issues with files.
+#   - Stop if there's a problem.
+# - distcheck
+#   - Most expensive check (as of writing, up to 30 mins per job).
+#   - Only run if the linter checks succeeded.
+
+# NOTE(ngie): as much of a purist as I am, there are so many lines in this file
+# that exceed 80 columns that it isn't worth sprinkling all of the yamllint
+# disable rule directives around the file.
+#
+# yamllint disable rule:line-length
+
+name: Quality Checks
+"on":
+    pull_request:
+        branches:
+            - master
+    push:
+
+jobs:
+    what-changed:
+        name: Determining What Changed
+        runs-on: ubuntu-latest
+        outputs:
+            needs_build: ${{ steps.changed-files.outputs.needs_build_any_modified }}
+            needs_san_build: ${{ steps.changed-files.outputs.needs_san_build_any_modified }}
+        permissions:
+            pull-requests: read
+
+        steps:
+            - uses: actions/checkout@v7
+            - name: Get changed files
+              id: changed-files
+              uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96  # v47.0.6
+              with:
+                  # `needs_build` is a superset of `needs_san_build`. Don't
+                  # repeat `needs_build`'s list of files in `needs_san_build`.
+                  files_yaml: |
+                        needs_build:
+                          - "!admin/*.sh"
+                          - "!.clang-format"
+                          - "!.github/workflows/commit-check.yaml"
+                          - "!.gitignore"
+                          - "!INSTALL.md"
+                          - "!LICENSE"
+                          - "!README*"
+                        needs_san_build:
+                          - "!misc/**"
+                          - "!NEWS*"
+                          - "!*.[1-9]"
+                          - "!*.[1-9].in"
+                          - "!*.md"
+                          - "!*.mdoc"
+                          - "!*.sql"
+            - name: Summary
+              env:
+                  NEEDS_BUILD: ${{ steps.changed-files.outputs.needs_build_any_modified }}
+                  NEEDS_SAN_BUILD: ${{ steps.changed-files.outputs.needs_san_build_any_modified }}
+              run: |
+                  echo "Will run build: ${NEEDS_BUILD}"
+                  printf "Will run build with Sanitizers on: "
+                  if [ "${NEEDS_BUILD}" = "true" ] && \
+                     [ "${NEEDS_SAN_BUILD}" = "true" ]; then
+                      echo "true"
+                  else
+                      echo "false"
+                  fi
+
+    file-lint:
+        name: Lint
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+              with:
+                  # pre-commit doesn't work with shallow clones.
+                  fetch-depth: 0
+            - uses: actions/setup-python@v7
+              with:
+                  python-version: 3.15
+            - name: Installing linter dependencies
+              run: |
+                  sudo apt update -y
+                  sudo apt install -y clang-format-19 mandoc shellcheck yamllint
+                  pip install --user pre-commit
+            - name: Calculate base/head references (Push)
+              if: github.event_name == 'push'
+              run: |
+                  sudo apt install -y jq
+                  base_ref="$(jq -r '.commits[0].id // empty' "${GITHUB_EVENT_PATH}")"
+                  head_ref="$(jq -r '.commits[-1].id // empty' "${GITHUB_EVENT_PATH}")"
+                  echo "BASE_REF=${base_ref}^" >> "$GITHUB_ENV"
+                  echo "HEAD_REF=${head_ref}" >> "$GITHUB_ENV"
+            - name: Calculate base/head references (PR)
+              if: github.event_name == 'pull_request'
+              run: |
+                  # Use `.sha` here instead of `.ref` to make sure the range is
+                  # linear and not cause grief with `pre-commit`/`git`
+                  # computing the commit range.
+                  echo "BASE_REF=${{ github.event.pull_request.base.sha }}" >> \
+                      "$GITHUB_ENV"
+                  echo "HEAD_REF=${{ github.event.pull_request.head.sha }}" >> \
+                      "$GITHUB_ENV"
+            - name: Run pre-commit
+              run: |
+                  set -x
+                  # Don't run the commit-check checkers in this step:
+                  # * Nonconforming commit messages should block merge, not the
+                  #   build.
+                  # * `commit-check` is being run by another workflow.
+                  SKIP="check-author-name,check-author-email,check-message"
+                  env SKIP="${SKIP}" pre-commit run \
+                          --from-ref="${BASE_REF}" --to-ref="${HEAD_REF}"
+
+
+    build:
+        name: Build
+        needs: [what-changed, file-lint]
+        if: needs.what-changed.outputs.needs_build == 'true'
+        uses: $/.github/workflows/distcheck.yaml
+        with:
+            run_sanitizer_build: ${{ needs.what-changed.outputs.needs_san_build == 'true' }}

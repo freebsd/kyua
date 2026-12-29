@@ -23,11 +23,18 @@
 
 name: Make distcheck
 "on":
-    pull_request:
-        branches:
-            - master
-    push:
+    workflow_call:
+        inputs:
+            run_sanitizer_build:
+                description: "Run the sanitizer build"
+                required: true
+                type: boolean
     workflow_dispatch:
+        inputs:
+            run_sanitizer_build:
+                description: "Run the sanitizer build"
+                required: true
+                type: boolean
 
 env:
     PREFIX: ${{ github.workspace }}/root
@@ -109,6 +116,7 @@ jobs:
             - name: Distcheck (sanitizers on)
               uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
+              if: ${{ inputs.run_sanitizer_build }}
               with:
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
 
@@ -218,6 +226,7 @@ jobs:
             - name: Distcheck (sanitizers on)
               uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
+              if: ${{ inputs.run_sanitizer_build }}
               with:
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
 
@@ -346,6 +355,7 @@ jobs:
             - name: Distcheck (sanitizers on)
               uses: ./project-src/.github/actions/distcheck/run
               timeout-minutes: 30
+              if: ${{ inputs.run_sanitizer_build }}
               with:
                   sanitize: ${{ join(matrix.sanitize, ' ') }}
                   shell: freebsd {0}
