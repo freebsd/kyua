@@ -5,7 +5,9 @@ repos:
     rev: v2.29.0
     hooks:
       - id: check-author-name
+        args: [--config, commit-check.toml]
       - id: check-author-email
+        args: [--config, commit-check.toml]
       - id: check-message
         args: [--config, commit-check.toml]
   - repo: https://github.com/pocc/pre-commit-hooks
