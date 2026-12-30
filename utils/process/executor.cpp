@@ -713,7 +713,7 @@ private:
 };
 
 /// Constructor.
-executor::executor_handle::executor_handle(void) throw() : _pimpl(new impl())
+executor::executor_handle::executor_handle(void) : _pimpl(new impl())
 {
 }
 

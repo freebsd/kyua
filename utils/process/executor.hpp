@@ -171,7 +171,7 @@ class executor_handle {
     std::shared_ptr<impl> _pimpl;
 
     friend executor_handle setup(void);
-    executor_handle(void) throw();
+    executor_handle(void);
 
     utils::fs::path spawn_pre(void);
     exec_handle spawn_post(const utils::fs::path&, const utils::fs::path&,
