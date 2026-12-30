@@ -265,8 +265,7 @@ set_defaults(config::tree& tree)
     tree.set<paths_set_node>("required_files", model::paths_set());
     tree.set<config::strings_set_node>("required_kmods", model::strings_set());
     tree.set<bytes_node>("required_memory", units::bytes(0));
-    tree.set<config::strings_set_node>("required_os",
-                                       model::strings_set());
+    tree.set<config::strings_set_node>("required_os", model::strings_set());
     tree.set<paths_set_node>("required_programs", model::paths_set());
     tree.set<user_node>("required_user", "");
     // TODO(jmmv): We shouldn't be setting a default timeout like this.  See
@@ -598,11 +597,9 @@ const model::strings_set&
 model::metadata::required_os(void) const
 {
     if (_pimpl->props.is_set("required_os")) {
-        return _pimpl->props.lookup<config::strings_set_node>(
-            "required_os");
+        return _pimpl->props.lookup<config::strings_set_node>("required_os");
     } else {
-        return get_defaults().lookup<config::strings_set_node>(
-            "required_os");
+        return get_defaults().lookup<config::strings_set_node>("required_os");
     }
 }
 
@@ -901,8 +898,7 @@ model::metadata_builder::add_required_os(const std::string& var)
     if (!_pimpl->props.is_set("required_os")) {
         _pimpl->props.set<config::strings_set_node>(
             "required_os",
-            get_defaults().lookup<config::strings_set_node>(
-                "required_os"));
+            get_defaults().lookup<config::strings_set_node>("required_os"));
     }
     lookup_rw<config::strings_set_node>(_pimpl->props, "required_os")
         .insert(var);
@@ -1137,8 +1133,7 @@ model::metadata_builder::set_required_memory(const units::bytes& bytes)
 ///
 /// \throw model::error If the value is invalid.
 model::metadata_builder&
-model::metadata_builder::set_required_os(
-    const model::strings_set& os_name)
+model::metadata_builder::set_required_os(const model::strings_set& os_name)
 {
     set<config::strings_set_node>(_pimpl->props, "required_os", os_name);
     return *this;
