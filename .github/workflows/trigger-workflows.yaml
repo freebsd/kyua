@@ -25,103 +25,132 @@ name: Quality Checks
 
 jobs:
     what-changed:
-        name: Determining What Changed
+        name: Determining What to Run
         runs-on: ubuntu-latest
         outputs:
-            needs_build: ${{ steps.changed-files.outputs.needs_build_any_modified }}
-            needs_san_build: ${{ steps.changed-files.outputs.needs_san_build_any_modified }}
+            changed_files: ${{ steps.acf.outputs.all_changed_files }}
+            do_build: ${{ steps.fcf.outputs.build_any_modified }}
+            do_san_build: ${{ steps.fcf.outputs.san_build_any_modified }}
         permissions:
             pull-requests: read
 
         steps:
-            - uses: actions/checkout@v7
-            - name: Get changed files
-              id: changed-files
+            - name: Get changed files (non-filtered)
+              id: acf  # "all-changed-files"
               uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96  # v47.0.6
               with:
-                  # `needs_build` is a superset of `needs_san_build`. Don't
-                  # repeat `needs_build`'s list of files in `needs_san_build`.
+                  use_rest_api: true
+            - name: Get changed files (filtered)
+              id: fcf  # "filtered-changed-files"
+              uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96  # v47.0.6
+              with:
+                  # `do_build` is a superset of `san_build`. Don't
+                  # repeat `do_build`'s list of files in `san_build`.
                   files_yaml: |
-                        needs_build:
-                          - "!admin/*.sh"
-                          - "!.clang-format"
-                          - "!.github/workflows/commit-check.yaml"
-                          - "!.gitignore"
-                          - "!INSTALL.md"
-                          - "!LICENSE"
-                          - "!README*"
-                        needs_san_build:
-                          - "!misc/**"
-                          - "!NEWS*"
-                          - "!*.[1-9]"
-                          - "!*.[1-9].in"
-                          - "!*.md"
-                          - "!*.mdoc"
-                          - "!*.sql"
+                       build:
+                           - "!admin/*.sh"
+                           - "!.clang-format"
+                           - "!.github/workflows/commit-check.yaml"
+                           - "!.gitignore"
+                           - "!INSTALL.md"
+                           - "!LICENSE"
+                           - "!README*"
+                       san_build:
+                           - "!misc/**"
+                           - "!NEWS*"
+                           - "!*.[1-9]"
+                           - "!*.[1-9].in"
+                           - "!*.md"
+                           - "!*.mdoc"
+                           - "!*.sql"
+                  use_rest_api: true
             - name: Summary
               env:
-                  NEEDS_BUILD: ${{ steps.changed-files.outputs.needs_build_any_modified }}
-                  NEEDS_SAN_BUILD: ${{ steps.changed-files.outputs.needs_san_build_any_modified }}
+                  RUN_BUILD: ${{ steps.fcf.outputs.build_any_modified }}
+                  SAN_BUILD: ${{ steps.fcf.outputs.san_build_any_modified }}
               run: |
-                  echo "Will run build: ${NEEDS_BUILD}"
-                  printf "Will run build with Sanitizers on: "
-                  if [ "${NEEDS_BUILD}" = "true" ] && \
-                     [ "${NEEDS_SAN_BUILD}" = "true" ]; then
+                  echo "Full build: ${RUN_BUILD}"
+                  printf "Build with Sanitizers on: "
+                  if [ "${RUN_BUILD}" = "true" ] && \
+                     [ "${SAN_BUILD}" = "true" ]; then
                       echo "true"
                   else
                       echo "false"
                   fi
 
-    file-lint:
+    lint:
         name: Lint
+        needs: [what-changed]
+        env:
+            CHANGED_FILES: ${{ needs.what-changed.outputs.changed_files }}
         runs-on: ubuntu-latest
         steps:
-            - uses: actions/checkout@v7
+            - name: Dumping out list of changed files
+              run: |
+                  echo "${CHANGED_FILES}" | tr ' ' '\n' | \
+                      while read file; do
+                          echo ${file}
+                      done > changed-files.txt
+
+                  echo "Will try linting:"
+                  cat changed-files.txt
+            - name: Start FreeBSD VM
+              # yamllint disable-line rule:line-length
+              uses: vmactions/freebsd-vm@6039daf7922cbb2e6f15e364505b13e777a06c45  # v1.6.2
               with:
-                  # pre-commit doesn't work with shallow clones.
-                  fetch-depth: 0
-            - uses: actions/setup-python@v7
+                  prepare: |
+                      pkg update
+                      pkg install -y \
+                          git-lite \
+                          hs-ShellCheck \
+                          llvm19-lite \
+                          py312-pip \
+                          py312-sqlite3
+                  release: 15.2
+                  # NB: I tried nfs (failed when running chflags) and sshfs
+                  # (could not find files/directories when running configure)
+                  # to no avail here. This may change in the future, but for
+                  # now use rsync.
+                  # - ngie (2026-08-16)
+                  sync: rsync
+                  sync-time: true
+
+            - name: Checking out Project source
+              uses: actions/checkout@v7
               with:
-                  python-version: 3.15
-            - name: Installing linter dependencies
-              run: |
-                  sudo apt update -y
-                  sudo apt install -y clang-format-19 mandoc shellcheck yamllint
-                  pip install --user pre-commit
-            - name: Calculate base/head references (Push)
-              if: github.event_name == 'push'
-              run: |
-                  sudo apt install -y jq
-                  base_ref="$(jq -r '.commits[0].id // empty' "${GITHUB_EVENT_PATH}")"
-                  head_ref="$(jq -r '.commits[-1].id // empty' "${GITHUB_EVENT_PATH}")"
-                  echo "BASE_REF=${base_ref}^" >> "$GITHUB_ENV"
-                  echo "HEAD_REF=${head_ref}" >> "$GITHUB_ENV"
-            - name: Calculate base/head references (PR)
-              if: github.event_name == 'pull_request'
-              run: |
-                  # Use `.sha` here instead of `.ref` to make sure the range is
-                  # linear and not cause grief with `pre-commit`/`git`
-                  # computing the commit range.
-                  echo "BASE_REF=${{ github.event.pull_request.base.sha }}" >> \
-                      "$GITHUB_ENV"
-                  echo "HEAD_REF=${{ github.event.pull_request.head.sha }}" >> \
-                      "$GITHUB_ENV"
-            - name: Run pre-commit
+                  path: project-src
+
+            - name: Run Checks
+              shell: freebsd {0}
               run: |
                   set -x
+
+                  cd project-src || exit
+
+                  # The version in ports is fairly old, as of writing.
+                  pip install pre-commit
+
+                  # git's permissions sanity check, `sync: rsync`, and
+                  # `pre-commit` don't play well together -_-.
+                  git config --global --add safe.directory .
+
+                  if ! pre-commit install --install-hooks; then
+                      cat ~/.cache/pre-commit/pre-commit.log
+                      exit 1
+                  fi
+
                   # Don't run the commit-check checkers in this step:
                   # * Nonconforming commit messages should block merge, not the
                   #   build.
                   # * `commit-check` is being run by another workflow.
                   SKIP="check-author-name,check-author-email,check-message"
-                  env SKIP="${SKIP}" pre-commit run \
-                          --from-ref="${BASE_REF}" --to-ref="${HEAD_REF}"
-
+                  cat ../changed-files.txt | \
+                      env SKIP="${SKIP}" xargs pre-commit run --verbose --files
 
     build:
         name: Build
-        needs: [what-changed, file-lint]
-        if: needs.what-changed.outputs.needs_build == 'true'
+        needs: [what-changed, lint]
+        if: needs.what-changed.outputs.do_build == 'true'
         uses: $/.github/workflows/distcheck.yaml
         with:
-            run_sanitizer_build: ${{ needs.what-changed.outputs.needs_san_build == 'true' }}
+            run_sanitizer_build: ${{ needs.what-changed.outputs.do_san_build == 'true' }}

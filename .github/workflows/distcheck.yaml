@@ -101,7 +101,6 @@ jobs:
             - name: Checking out Project source
               uses: actions/checkout@v7
               with:
-                  fetch-depth: 10
                   path: project-src
 
             - name: Build project dependencies (ATF, etc) from source
@@ -211,7 +210,6 @@ jobs:
             - name: Checking out Project source
               uses: actions/checkout@v7
               with:
-                  fetch-depth: 10
                   path: project-src
 
             - name: Build project dependencies (ATF, etc) from source
@@ -309,7 +307,6 @@ jobs:
             - name: Checking out Project source
               uses: actions/checkout@v7
               with:
-                  fetch-depth: 10
                   path: project-src
 
             - name: Start FreeBSD ${{ matrix.release }} VM

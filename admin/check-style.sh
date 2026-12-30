@@ -66,6 +66,7 @@ guess_rules() {
     case "${file}" in
     *ax_*.m4|*/Makefile.in|*/Makefile.am) ;;
     *Makefile*) echo common make ;;
+    *.[1-9]|*.[1-9].in) echo manpage ;;
     *.cpp|*.hpp) echo cpp ;;
     *.sh) echo common shell ;;
     *) echo common;;
@@ -86,8 +87,16 @@ check_file() {
 
     local err=0
     for rule in $(guess_rules "${file}"); do
-        awk -f "${srcdir}/admin/check-style-${rule}.awk" \
-            "${srcdir}/${file}" || err=1
+        case "${rule}" in
+        manpage)
+            "${srcdir}/admin/check-style-manpage.sh" \
+                "${srcdir}/${file}" || err=1
+            ;;
+        *)
+            awk -f "${srcdir}/admin/check-style-${rule}.awk" \
+                "${srcdir}/${file}" || err=1
+            ;;
+        esac
     done
 
     return "${err}"
