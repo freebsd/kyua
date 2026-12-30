@@ -18,7 +18,7 @@ fi
 autoreconf ${autoreconf_args}
 
 # Don't enable dev mode/build the tests.
-f="--disable-atf --disable-developer --prefix=${PREFIX} $@"
+f="--disable-atf --disable-developer --prefix=${PREFIX} $*"
 # shellcheck disable=SC2086
 if ! ./configure ${f}; then
     cat config.log || true

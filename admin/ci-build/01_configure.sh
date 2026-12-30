@@ -12,13 +12,13 @@
 
 autoreconf_args="-isv"
 : "${PREFIX=/usr/local}"
-if [ -d ${PREFIX}/share/aclocal ]; then
+if [ -d "${PREFIX}/share/aclocal" ]; then
     autoreconf_args="${autoreconf_args} -I${PREFIX}/share/aclocal"
 fi
 # shellcheck disable=SC2086
 autoreconf ${autoreconf_args}
 
-# shellcheck disable=SC2086
+# shellcheck disable=SC2048,SC2086
 if ! ./configure $*; then
     cat config.log || true
     exit 1

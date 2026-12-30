@@ -10,8 +10,8 @@
 set -eux
 
 if ! gh auth status >/dev/null; then
-	echo "${0##*/}: ERROR: please install 'gh' and run 'gh auth login'."
-	exit 1
+    echo "${0##*/}: ERROR: please install 'gh' and run 'gh auth login'."
+    exit 1
 fi
 
 tag=$1
@@ -28,6 +28,7 @@ release_assets="${release_artifact} ${release_artifact_checksum_file}"
 
 rm -Rf "${release_dir}"
 mkdir -p "${release_dir}"
+# shellcheck disable=SC2312
 git archive "${tag}" | tar xzvf - -C "${release_dir}"
 cd "${release_dir}"
 autoreconf -isv
