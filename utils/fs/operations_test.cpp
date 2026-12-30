@@ -248,30 +248,39 @@ ATF_TEST_CASE_BODY(free_disk_space__ok__smoke)
     ATF_REQUIRE(space > units::MB); // Simple test that should always pass.
 }
 
-/// Unmounts a directory without raising errors.
-///
-/// \param cookie Name of a file that exists while the mount point is still
-///     mounted.  Used to prevent a double-unmount, which would print a
-///     misleading error message.
-/// \param mount_point Path to the mount point to unmount.
 static void
-cleanup_mount_point(const fs::path& cookie, const fs::path& mount_point)
+set_tmpfs_requirements(atf::tests::tc& tc)
 {
-    try {
-        if (fs::exists(cookie)) {
-            fs::unmount(mount_point);
-        }
-    } catch (const std::runtime_error& e) {
-        std::cerr << "Failed trying to unmount " + mount_point.str() +
-                " during cleanup: "
-                  << e.what() << '\n';
+    tc.set_md_var("require.user", "root");
+    tc.set_md_var("require.kmods", "tmpfs");
+    tc.set_md_var("require.progs", "mount");
+}
+
+/// A test can be interrupted immediately after mounting tmpfs.
+static void
+cleanup_tmpfs(void)
+{
+    struct stat entry;
+    if (::lstat("mount_point", &entry) == -1) {
+        const int error = errno;
+        if (error == ENOENT)
+            return;
+        throw fs::system_error("Cannot stat mount_point", error);
     }
+
+    struct stat parent;
+    if (::stat(".", &parent) == -1) {
+        const int error = errno;
+        throw fs::system_error("Cannot stat the working directory", error);
+    }
+    if (S_ISDIR(entry.st_mode) && entry.st_dev != parent.st_dev)
+        fs::unmount(fs::path("mount_point"));
 }
 
 ATF_TEST_CASE_WITH_CLEANUP(free_disk_space__ok__real);
 ATF_TEST_CASE_HEAD(free_disk_space__ok__real)
 {
-    set_md_var("require.user", "root");
+    set_tmpfs_requirements(*this);
 }
 ATF_TEST_CASE_BODY(free_disk_space__ok__real)
 {
@@ -279,19 +288,17 @@ ATF_TEST_CASE_BODY(free_disk_space__ok__real)
         const fs::path mount_point("mount_point");
         fs::mkdir(mount_point, 0755);
         fs::mount_tmpfs(mount_point, units::bytes(32 * units::MB));
-        atf::utils::create_file("mounted", "");
-        const units::bytes space = fs::free_disk_space(fs::path(mount_point));
+        const units::bytes space = fs::free_disk_space(mount_point);
         fs::unmount(mount_point);
-        fs::unlink(fs::path("mounted"));
-        ATF_REQUIRE(space < 35 * units::MB);
-        ATF_REQUIRE(space > 28 * units::MB);
+        if (space <= 28 * units::MB || space >= 35 * units::MB)
+            ATF_FAIL(F("Unexpected free space on a 32 MiB tmpfs: %s") % space);
     } catch (const fs::unsupported_operation_error& e) {
         ATF_SKIP(e.what());
     }
 }
 ATF_TEST_CASE_CLEANUP(free_disk_space__ok__real)
 {
-    cleanup_mount_point(fs::path("mounted"), fs::path("mount_point"));
+    cleanup_tmpfs();
 }
 
 ATF_TEST_CASE_WITHOUT_HEAD(free_disk_space__fail);
@@ -542,7 +549,6 @@ test_mount_tmpfs_ok(const units::bytes& size)
     try {
         atf::utils::create_file("outside", "");
         fs::mount_tmpfs(mount_point, size);
-        atf::utils::create_file("mounted", "");
         atf::utils::create_file((mount_point / "inside").str(), "");
 
         struct ::stat outside, inside;
@@ -558,7 +564,7 @@ test_mount_tmpfs_ok(const units::bytes& size)
 ATF_TEST_CASE_WITH_CLEANUP(mount_tmpfs__ok__default_size)
 ATF_TEST_CASE_HEAD(mount_tmpfs__ok__default_size)
 {
-    set_md_var("require.user", "root");
+    set_tmpfs_requirements(*this);
 }
 ATF_TEST_CASE_BODY(mount_tmpfs__ok__default_size)
 {
@@ -566,13 +572,13 @@ ATF_TEST_CASE_BODY(mount_tmpfs__ok__default_size)
 }
 ATF_TEST_CASE_CLEANUP(mount_tmpfs__ok__default_size)
 {
-    cleanup_mount_point(fs::path("mounted"), fs::path("mount_point"));
+    cleanup_tmpfs();
 }
 
 ATF_TEST_CASE_WITH_CLEANUP(mount_tmpfs__ok__explicit_size)
 ATF_TEST_CASE_HEAD(mount_tmpfs__ok__explicit_size)
 {
-    set_md_var("require.user", "root");
+    set_tmpfs_requirements(*this);
 }
 ATF_TEST_CASE_BODY(mount_tmpfs__ok__explicit_size)
 {
@@ -580,21 +586,22 @@ ATF_TEST_CASE_BODY(mount_tmpfs__ok__explicit_size)
 }
 ATF_TEST_CASE_CLEANUP(mount_tmpfs__ok__explicit_size)
 {
-    cleanup_mount_point(fs::path("mounted"), fs::path("mount_point"));
+    cleanup_tmpfs();
 }
 
 ATF_TEST_CASE(mount_tmpfs__fail)
 ATF_TEST_CASE_HEAD(mount_tmpfs__fail)
 {
-    set_md_var("require.user", "root");
+    set_tmpfs_requirements(*this);
 }
 ATF_TEST_CASE_BODY(mount_tmpfs__fail)
 {
     try {
         fs::mount_tmpfs(fs::path("non-existent"));
+        ATF_FAIL("Mounted tmpfs on a non-existent directory");
     } catch (const fs::unsupported_operation_error& e) {
         ATF_SKIP(e.what());
-    } catch (const fs::error& e) {
+    } catch (const fs::error&) {
         // Expected.
     }
 }
@@ -696,10 +703,10 @@ ATF_TEST_CASE_BODY(unlink__fail)
                          fs::unlink(fs::path("foo")));
 }
 
-ATF_TEST_CASE(unmount__ok)
+ATF_TEST_CASE_WITH_CLEANUP(unmount__ok)
 ATF_TEST_CASE_HEAD(unmount__ok)
 {
-    set_md_var("require.user", "root");
+    set_tmpfs_requirements(*this);
 }
 ATF_TEST_CASE_BODY(unmount__ok)
 {
@@ -720,6 +727,10 @@ ATF_TEST_CASE_BODY(unmount__ok)
     fs::unmount(mount_point);
     ATF_REQUIRE(fs::exists(mount_point / "test1"));
     ATF_REQUIRE(!fs::exists(mount_point / "test2"));
+}
+ATF_TEST_CASE_CLEANUP(unmount__ok)
+{
+    cleanup_tmpfs();
 }
 
 ATF_TEST_CASE(unmount__fail)
