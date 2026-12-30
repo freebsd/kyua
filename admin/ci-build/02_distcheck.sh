@@ -18,12 +18,16 @@ set -eux
 : "${RUN_COREDUMP_TESTS:=false}"
 : "${UNPRIVILEGED_USER:=no}"
 
-if [ "$(uname -s)" = Darwin ]; then
+case "$(uname -s)" in
+Darwin)
     script_dir="$(realpath "${0%/*}")"
     LSAN_OPTIONS="${LSAN_OPTIONS:+${LSAN_OPTIONS}:}"
     LSAN_OPTIONS="${LSAN_OPTIONS}suppressions=${script_dir}/lsan-macos.supp"
     export LSAN_OPTIONS="${LSAN_OPTIONS}:print_suppressions=0"
-fi
+    ;;
+*)
+    ;;
+esac
 
 NPROC=$(nproc 2>/dev/null || getconf NPROCESSORS_ONLN 2>/dev/null || echo 1)
 
@@ -37,6 +41,7 @@ if [ -n "${EXTRA_DISTCHECK_CONFIGURE_ARGS:-}" ]; then
     f="${f} ${EXTRA_DISTCHECK_CONFIGURE_ARGS}"
 fi
 
+# shellcheck disable=SC2312
 kyua_conf="$(realpath "$(mktemp kyuaconf-XXXXXXXX)")"
 trap 'rm -f "${kyua_conf}"' EXIT INT TERM
 
