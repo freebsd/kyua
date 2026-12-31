@@ -39,13 +39,10 @@
 #include "utils/fs/operations.hpp"
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
-#include "utils/optional.ipp"
 
 namespace cmdline = utils::cmdline;
 namespace config = utils::config;
 namespace fs = utils::fs;
-
-using utils::optional;
 
 namespace {
 
@@ -95,9 +92,9 @@ load_config_file(const cmdline::parsed_cmdline& cmdline)
     } else if (filename.str() != cli::config_option.default_value())
         return engine::load_config(filename);
 
-    const optional<fs::path> home = utils::get_home();
+    const auto home = utils::get_home();
     if (home) {
-        const fs::path path = home.get() / ".kyua" / config_basename;
+        const fs::path path = *home / ".kyua" / config_basename;
         try {
             if (fs::exists(path))
                 return engine::load_config(path);

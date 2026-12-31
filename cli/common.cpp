@@ -114,9 +114,9 @@ namespace {
 static optional<fs::path>
 get_historical_db(void)
 {
-    optional<fs::path> home = utils::get_home();
+    const auto home = utils::get_home();
     if (home) {
-        const fs::path old_db = home.get() / ".kyua/store.db";
+        const fs::path old_db = *home / ".kyua/store.db";
         if (fs::exists(old_db)) {
             if (old_db.is_absolute())
                 return utils::make_optional(old_db);

@@ -12,10 +12,11 @@
 #include <cerrno>
 #include <cstdlib>
 #include <cstring>
+#include <filesystem>
 #include <stdexcept>
+#include <system_error>
 
 #include "utils/format/macros.hpp"
-#include "utils/fs/exceptions.hpp"
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
 #include "utils/optional.ipp"
@@ -89,25 +90,26 @@ utils::getenv_with_default(const std::string& name,
     }
 }
 
-/// Gets the value of the HOME environment variable with path validation.
+/// Gets the user's home directory.
 ///
-/// \return The value of the HOME environment variable if it is a valid path;
-///     none if it is not defined or if it contains an invalid path.
-optional<fs::path>
+/// \return std::nullopt if HOME is unset, empty, missing or not a directory.
+std::optional<fs::path>
 utils::get_home(void)
 {
-    const optional<std::string> home = utils::getenv("HOME");
-    if (home) {
-        try {
-            return utils::make_optional(fs::path(home.get()));
-        } catch (const fs::error& e) {
-            LW(F("Invalid value '%s' in HOME environment variable: %s") %
-               home.get() % e.what());
-            return none;
-        }
-    } else {
-        return none;
-    }
+    const auto home = utils::getenv("HOME");
+    if (!home || home.get().empty())
+        return std::nullopt;
+
+    const fs::path path(home.get());
+    std::error_code ec;
+    const auto status = std::filesystem::status(path.str(), ec);
+
+    // Preserve the path if its status cannot be determined
+    if (std::filesystem::status_known(status) &&
+        !std::filesystem::is_directory(status))
+        return std::nullopt;
+
+    return path;
 }
 
 /// Sets the value of an environment variable.

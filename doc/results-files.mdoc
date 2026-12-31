@@ -62,6 +62,11 @@ subdirectory and each file holds a name of the form:
 ~/.kyua/store/results.\*(Ltidentifier\*(Gt.db
 .Ed
 .Pp
+If
+.Va HOME
+is unset, empty, or does not refer to an existing directory, results files
+are stored in the current directory instead.
+.Pp
 Results files are simple SQLite databases with the schema described in the
 .Pa __STOREDIR__/schema_v?.sql
 files.

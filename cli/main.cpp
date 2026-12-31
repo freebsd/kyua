@@ -75,7 +75,6 @@ extern "C" {
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
 #include "utils/logging/operations.hpp"
-#include "utils/optional.ipp"
 #include "utils/sanity.hpp"
 #include "utils/signals/exceptions.hpp"
 
@@ -85,9 +84,6 @@ namespace fs = utils::fs;
 namespace logging = utils::logging;
 namespace signals = utils::signals;
 namespace scheduler = engine::scheduler;
-
-using utils::none;
-using utils::optional;
 
 namespace {
 
@@ -243,22 +239,11 @@ safe_main(cmdline::ui* ui, int argc, const char* const argv[],
 fs::path
 cli::detail::default_log_name(void)
 {
-    // Update doc/troubleshooting.texi if you change this algorithm.
-    const optional<std::string> home(utils::getenv("HOME"));
-    if (home) {
-        return logging::generate_log_name(fs::path(home.get()) / ".kyua" /
-                                              "logs",
-                                          cmdline::progname());
-    } else {
-        const optional<std::string> tmpdir(utils::getenv("TMPDIR"));
-        if (tmpdir) {
-            return logging::generate_log_name(fs::path(tmpdir.get()),
-                                              cmdline::progname());
-        } else {
-            return logging::generate_log_name(fs::path("/tmp"),
-                                              cmdline::progname());
-        }
-    }
+    const auto home = utils::get_home();
+    const fs::path logdir = home ?
+        *home / ".kyua/logs" :
+        fs::path(utils::getenv_with_default("TMPDIR", "/tmp"));
+    return logging::generate_log_name(logdir, cmdline::progname());
 }
 
 /// Testable entry point, with catch-all exception handlers.

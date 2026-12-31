@@ -154,11 +154,11 @@ ATF_TEST_CASE_BODY(detail__default_log_name__home)
     datetime::set_mock_now(2011, 2, 21, 21, 10, 30, 0);
     cmdline::init("progname1");
 
-    utils::setenv("HOME", "/home//fake");
+    const fs::path home = fs::current_path();
+    utils::setenv("HOME", home.str());
     utils::setenv("TMPDIR", "/do/not/use/this");
-    ATF_REQUIRE_EQ(
-        fs::path("/home/fake/.kyua/logs/progname1.20110221-211030.log"),
-        cli::detail::default_log_name());
+    ATF_REQUIRE_EQ(home / ".kyua/logs/progname1.20110221-211030.log",
+                   cli::detail::default_log_name());
 }
 
 ATF_TEST_CASE_WITHOUT_HEAD(detail__default_log_name__tmpdir);

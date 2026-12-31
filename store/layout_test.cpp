@@ -367,6 +367,7 @@ ATF_TEST_CASE_WITHOUT_HEAD(query_store_dir__home_absolute);
 ATF_TEST_CASE_BODY(query_store_dir__home_absolute)
 {
     const fs::path home = fs::current_path() / "homedir";
+    fs::mkdir(home, 0755);
     utils::setenv("HOME", home.str());
     const fs::path store_dir = layout::query_store_dir();
     ATF_REQUIRE(store_dir.is_absolute());
@@ -377,6 +378,7 @@ ATF_TEST_CASE_WITHOUT_HEAD(query_store_dir__home_relative);
 ATF_TEST_CASE_BODY(query_store_dir__home_relative)
 {
     const fs::path home("homedir");
+    fs::mkdir(home, 0755);
     utils::setenv("HOME", home.str());
     const fs::path store_dir = layout::query_store_dir();
     ATF_REQUIRE(store_dir.is_absolute());

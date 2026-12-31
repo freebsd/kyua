@@ -220,18 +220,15 @@ layout::new_db_for_migration(const fs::path& root,
 fs::path
 layout::query_store_dir(void)
 {
-    const optional<fs::path> home = utils::get_home();
-    if (home) {
-        const fs::path& home_path = home.get();
-        if (home_path.is_absolute())
-            return home_path / ".kyua/store";
-        else
-            return home_path.to_absolute() / ".kyua/store";
-    } else {
-        LW("HOME not defined; creating store database in current "
-           "directory");
+    const auto home = utils::get_home();
+    if (!home) {
+        LW("Invalid or unset HOME; using the current directory for the store");
         return fs::current_path();
     }
+
+    if (home->is_absolute())
+        return *home / ".kyua/store";
+    return home->to_absolute() / ".kyua/store";
 }
 
 /// Returns the test suite name for the current directory.
