@@ -15,23 +15,20 @@ extern "C" {
 #include <sys/mount.h>
 #endif
 #include <sys/stat.h>
-#if defined(HAVE_SYS_STATVFS_H) && defined(HAVE_STATVFS)
-#include <sys/statvfs.h>
-#endif
-#if defined(HAVE_SYS_VFS_H)
-#include <sys/vfs.h>
-#endif
 #include <sys/wait.h>
 
 #include <unistd.h>
 }
 
 #include <cerrno>
+#include <cstdint>
 #include <cstdlib>
+#include <filesystem>
 #include <fstream>
 #include <iostream>
 #include <sstream>
 #include <string>
+#include <system_error>
 
 #include "utils/defs.hpp"
 #include "utils/env.hpp"
@@ -309,29 +306,26 @@ fs::find_in_path(const char* name)
 ///
 /// \return The amount of free space usable by a non-root user.
 ///
-/// \throw system_error If the call to statfs(2) fails.
+/// \throw system_error If the file system query fails.
+/// \throw error If the available space is unknown.
 utils::units::bytes
 fs::free_disk_space(const fs::path& path)
 {
-#if defined(HAVE_STATVFS)
-    struct ::statvfs buf;
-    if (::statvfs(path.c_str(), &buf) == -1) {
-        const int original_errno = errno;
+    std::error_code ec;
+    const auto info = std::filesystem::space(path.str(), ec);
+    if (ec)
         throw fs::system_error(F("Failed to stat file system for %s") % path,
-                               original_errno);
-    }
-    return units::bytes(uint64_t(buf.f_bsize) * buf.f_bavail);
-#elif defined(HAVE_STATFS)
-    struct ::statfs buf;
-    if (::statfs(path.c_str(), &buf) == -1) {
-        const int original_errno = errno;
-        throw fs::system_error(F("Failed to stat file system for %s") % path,
-                               original_errno);
-    }
-    return units::bytes(uint64_t(buf.f_bsize) * buf.f_bavail);
-#else
-#error "Don't know how to query free disk space"
-#endif
+                               ec.value());
+
+    // std::filesystem::space() may succeed (ec == 0) even when the
+    // available space cannot be determined. This can happen on FreeBSD
+    // UFS when the filesystem starts consuming reserved space, or on
+    // Linux procfs, where some standard library implementations (e.g.
+    // libc++ 14) report the available space as unknown.
+    if (info.available == std::uintmax_t(-1))
+        throw fs::error(F("Cannot determine available disk space for %s") %
+                        path);
+    return units::bytes(info.available);
 }
 
 /// Checks if the given path is a directory or not.
