@@ -2,7 +2,7 @@
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-3-Clause
-.Dd March 22, 2024
+.Dd December 31, 2026
 .Dt KYUA.CONF 5
 .Os
 .Sh NAME
@@ -60,6 +60,7 @@ See
 for the list of possible execution environments.
 .It Va parallelism
 Maximum number of test cases to execute concurrently.
+Must be a positive integer and defaults to 1.
 .It Va platform
 Name of the system platform (aka machine type).
 .It Va unprivileged_user

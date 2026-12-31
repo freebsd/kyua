@@ -2,7 +2,7 @@
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-3-Clause
-.Dd May 12, 2015
+.Dd December 31, 2026
 .Dt KYUA 1
 .Os
 .Sh NAME
@@ -108,7 +108,11 @@ The specified variable can either be a builtin variable or a test-suite
 specific variable.
 See
 .Xr kyua.conf 5
-for more details.
+for more details and
+.Xr kyua-test 1
+for an example of how to enable parallel execution with the
+.Va parallelism
+variable.
 .El
 .Pp
 The following commands are generic and do not have any relation to the execution

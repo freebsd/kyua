@@ -2,7 +2,7 @@
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-3-Clause
-.Dd October 13, 2014
+.Dd December 31, 2026
 .Dt KYUA-TEST 1
 .Os
 .Sh NAME
@@ -27,6 +27,19 @@ arguments to
 can be used to select which test programs or test cases to run.
 These are filters and are described below in
 .Sx Test filters .
+.Pp
+Test cases are executed sequentially by default.
+To enable parallel execution, set the
+.Va parallelism
+configuration variable to a value greater than 1.
+Test cases with the
+.Va is_exclusive
+property set to true never run concurrently with other test cases.
+See
+.Xr kyua.conf 5
+and
+.Xr kyuafile 5
+for details.
 .Pp
 Every test executed by
 .Nm
@@ -72,8 +85,14 @@ match any test case.
 Additional exit codes may be returned as described in
 .Xr kyua 1 .
 .Sh EXAMPLES
+.Ss Parallel execution
+To run up to four test cases concurrently:
+.Bd -literal -offset indent
+kyua -v parallelism=4 test
+.Ed
 __include__ results-files-report-example.mdoc REPORT_COMMAND=report
 .Sh SEE ALSO
 .Xr kyua 1 ,
 .Xr kyua-report 1 ,
+.Xr kyua.conf 5 ,
 .Xr kyuafile 5
