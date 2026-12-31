@@ -35,11 +35,11 @@ jobs:
             pull-requests: read
 
         steps:
+            - name: Checking out Project source
+              uses: actions/checkout@v7
             - name: Get changed files (non-filtered)
               id: acf  # "all-changed-files"
               uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96  # v47.0.6
-              with:
-                  use_rest_api: true
             - name: Get changed files (filtered)
               id: fcf  # "filtered-changed-files"
               uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96  # v47.0.6
@@ -63,7 +63,6 @@ jobs:
                            - "!*.md"
                            - "!*.mdoc"
                            - "!*.sql"
-                  use_rest_api: true
             - name: Summary
               env:
                   RUN_BUILD: ${{ steps.fcf.outputs.build_any_modified }}
