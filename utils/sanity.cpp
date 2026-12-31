@@ -57,14 +57,15 @@ err_write(const std::string& message)
 static void
 crash_handler(const int signo)
 {
-    PRE(!logfile.empty());
-
     err_write(F("*** Fatal signal %s received\n") % signo);
-    err_write(F("*** Log file is %s\n") % logfile);
+    if (!logfile.empty())
+        err_write(F("*** Log file is %s\n") % logfile);
     err_write(F("*** Please report this problem to %s detailing what you were "
-                "doing before the crash happened; if possible, include the log "
-                "file mentioned above\n") %
-              PACKAGE_BUGREPORT);
+                "doing before the crash happened%s\n") %
+              PACKAGE_BUGREPORT %
+              (logfile.empty() ?
+                   "" :
+                   "; if possible, include the log file mentioned above"));
 
     /// The handler is installed with SA_RESETHAND, so this is safe to do.  We
     /// really want to call the default handler to generate any possible core
@@ -152,7 +153,8 @@ utils::sanity_failure(const assert_type type, const char* file,
 ///
 /// \pre The function has not been called before.
 ///
-/// \param logfile_ The path to the log file to report during a crash.
+/// \param logfile_ The path to the log file to report, or empty if logging is
+/// disabled.
 void
 utils::install_crash_handlers(const std::string& logfile_)
 {

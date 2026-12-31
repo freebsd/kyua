@@ -22,6 +22,22 @@ namespace datetime = utils::datetime;
 namespace fs = utils::fs;
 namespace logging = utils::logging;
 
+ATF_TEST_CASE_WITHOUT_HEAD(disable);
+ATF_TEST_CASE_BODY(disable)
+{
+    logging::set_inmemory();
+    logging::log(logging::level_info, "file", 1, "Buffered");
+    logging::disable();
+    logging::log(logging::level_error, "file", 2, "Disabled");
+
+    logging::set_persistency("debug", fs::path("test.log"));
+    logging::log(logging::level_info, "file", 3, "Enabled");
+
+    ATF_REQUIRE(!atf::utils::grep_file("Buffered", "test.log"));
+    ATF_REQUIRE(!atf::utils::grep_file("Disabled", "test.log"));
+    ATF_REQUIRE(atf::utils::grep_file("Enabled", "test.log"));
+}
+
 ATF_TEST_CASE_WITHOUT_HEAD(generate_log_name__before_log);
 ATF_TEST_CASE_BODY(generate_log_name__before_log)
 {
@@ -295,13 +311,20 @@ ATF_TEST_CASE_BODY(set_persistency__fail)
                          logging::set_persistency("foobar", fs::path("log")));
 
     fs::mkdir(fs::path("dir"), 0644);
+    logging::disable();
+    logging::set_inmemory();
     ATF_REQUIRE_THROW_RE(std::runtime_error, "dir/fail.log",
                          logging::set_persistency("debug",
                                                   fs::path("dir/fail.log")));
+    logging::log(logging::level_error, "file", 1, "Still disabled");
+    logging::set_persistency("debug", fs::path("test.log"));
+    ATF_REQUIRE(!atf::utils::grep_file("Still disabled", "test.log"));
 }
 
 ATF_INIT_TEST_CASES(tcs)
 {
+    ATF_ADD_TEST_CASE(tcs, disable);
+
     ATF_ADD_TEST_CASE(tcs, generate_log_name__before_log);
     ATF_ADD_TEST_CASE(tcs, generate_log_name__after_log);
 

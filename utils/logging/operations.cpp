@@ -35,7 +35,8 @@ using utils::optional;
 /// set_inmemory() function.
 ///
 /// 2. The application offers the user a way to select the logging level and a
-/// file into which to store the log.
+/// file into which to store the log.  If the user opts out, disable()
+/// discards the buffered messages and skips the remaining steps.
 ///
 /// 3. The application calls set_persistency providing a new log level and a log
 /// file.  This must be done as early as possible, to minimize the chances of an
@@ -170,7 +171,12 @@ void
 logging::log(const level message_level, const char* file, const int line,
              const std::string& user_message)
 {
+    PRE(message_level != level_off);
+
     struct global_state* globals = get_globals();
+
+    if (message_level > globals->log_level)
+        return;
 
     const datetime::timestamp now = datetime::timestamp::now();
     if (!globals->first_timestamp)
@@ -182,11 +188,7 @@ logging::log(const level message_level, const char* file, const int line,
         // initialization to avoid this, so that it has explicit control on how
         // the call to set_persistency() happens.
         set_persistency("debug", fs::path("/dev/stderr"));
-        globals->auto_set_persistency = false;
     }
-
-    if (message_level > globals->log_level)
-        return;
 
     // Update doc/troubleshooting.texi if you change the log format.
     const std::string message = F("%s %s %s %s:%s: %s") %
@@ -201,7 +203,19 @@ logging::log(const level message_level, const char* file, const int line,
     }
 }
 
+/// Discards buffered and future messages until set_persistency() succeeds.
+void
+logging::disable(void)
+{
+    global_state* globals = get_globals();
+    globals->auto_set_persistency = false;
+    globals->log_level = level_off;
+    globals->logfile.reset();
+    globals->backlog.clear();
+}
+
 /// Sets the logging to record messages in memory for later flushing.
+/// Has no effect when logging is disabled.
 ///
 /// Can be called after set_persistency to flush logs and set recording to be
 /// in-memory again.
@@ -244,14 +258,15 @@ logging::set_persistency(const std::string& new_level, const fs::path& path)
     PRE(globals->logfile.get() == NULL);
 
     // Update doc/troubleshooting.info if you change the log levels.
+    level threshold;
     if (new_level == "debug")
-        globals->log_level = level_debug;
+        threshold = level_debug;
     else if (new_level == "error")
-        globals->log_level = level_error;
+        threshold = level_error;
     else if (new_level == "info")
-        globals->log_level = level_info;
+        threshold = level_info;
     else if (new_level == "warning")
-        globals->log_level = level_warning;
+        threshold = level_warning;
     else
         throw std::range_error(F("Unrecognized log level '%s'") % new_level);
 
@@ -261,6 +276,7 @@ logging::set_persistency(const std::string& new_level, const fs::path& path)
         throw std::runtime_error(F("Failed to create log file %s") % path);
     }
 
+    globals->log_level = threshold;
     for (std::vector<std::pair<logging::level, std::string>>::const_iterator
              iter = globals->backlog.begin();
          iter != globals->backlog.end(); ++iter) {

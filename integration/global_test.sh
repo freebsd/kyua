@@ -106,6 +106,17 @@ loglevel__higher_body() {
 }
 
 
+utils_test_case loglevel__off
+loglevel__off_body() {
+    atf_check -s exit:0 -o ignore -e empty kyua --loglevel=off help
+    atf_check -s exit:0 test ! -d .kyua/logs
+
+    atf_check -s exit:0 -o ignore -e empty kyua --loglevel=off \
+        --logfile=logs/test.log help
+    atf_check -s exit:0 test ! -d logs
+}
+
+
 atf_init_test_cases() {
     atf_add_test_case no_args
     atf_add_test_case unknown_option
@@ -117,6 +128,7 @@ atf_init_test_cases() {
     atf_add_test_case loglevel__default
     atf_add_test_case loglevel__lower
     atf_add_test_case loglevel__higher
+    atf_add_test_case loglevel__off
 
     # Tests for the global configuration-related flags are found in the
     # cmd_config_test test program.

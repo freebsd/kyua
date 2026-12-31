@@ -183,10 +183,12 @@ See
 .Ss Logging
 .Nm
 has a logging facility that collects all kinds of events at run time.
-These events are always logged to a file so that the log is available when
-it is most needed: right after a non-reproducible problem happens.
-The only way to disable logging is by sending the log to
-.Pa /dev/null .
+By default, these events are logged to a file for postmortem debugging.
+Use
+.Fl -loglevel Ns = Ns Cm off
+to disable diagnostic logging.
+This ignores
+.Fl -logfile .
 .Pp
 The location of the log file can be manually specified with the
 .Fl -logfile
