@@ -103,7 +103,7 @@ jobs:
                       pkg install -y \
                           git-lite \
                           hs-ShellCheck \
-                          llvm19-lite \
+                          llvm \
                           py312-pip \
                           py312-sqlite3
                   release: 15.2
