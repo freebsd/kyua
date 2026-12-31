@@ -23,10 +23,6 @@ repos:
     rev: v4.7.0
     hooks:
       - id: validate_manifest
-  - repo: https://codeberg.org/ngie/mandoc-precommit
-    rev: v1.0.0
-    hooks:
-      - id: mandoc-lint
   - repo: https://github.com/adrienverge/yamllint
     rev: v1.38.0
     hooks:
@@ -34,11 +30,22 @@ repos:
   - repo: local
     hooks:
       - id: legacy-style-checks
-        name: Legacy Style Checks
+        name: Legacy Style Checks (non-manpages)
         entry: ./admin/check-style.sh
         language: unsupported_script
         pass_filenames: true
         types_or: [c, c++, makefile, shell]
+      - id: legacy-style-checks-manpages
+        name: Legacy Style Checks (manpages)
+        entry: ./admin/check-style.sh
+        # Manpages aren't identified properly with `identify-cli`, use `files`
+        # instead... :(
+        #
+        # Handle manpages (".[1-9]"), input fragments (".mdoc"), input
+        # templates (".[1-9].in").
+        files: \.(mdoc|\d|\d\.in)$
+        language: unsupported_script
+        pass_filenames: true
       # The standard shellcheck pre-commit hook provided by koalaman relies on
       # Docker, which doesn't work on many platforms, e.g., FreeBSD.
       - id: shellcheck
