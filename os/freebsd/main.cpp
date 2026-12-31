@@ -54,7 +54,7 @@ freebsd::main(const int, const char* const* const)
     execenv::register_execenv(
         std::make_shared<freebsd::execenv_jail_manager>());
 
-#ifdef __FreeBSD__
+#if defined(__FreeBSD__)
     engine::register_reqs_checker(
         std::make_shared<freebsd::reqs_checker_kmods>());
     engine::register_reqs_checker(

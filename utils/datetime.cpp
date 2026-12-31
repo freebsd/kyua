@@ -546,10 +546,8 @@ datetime::timestamp::operator-=(const datetime::delta& other)
 datetime::delta
 datetime::timestamp::operator-(const datetime::timestamp& other) const
 {
-    /*
-     * XXX-BD: gettimeofday isn't necessarily monotonic so return the
-     * smallest non-zero delta if time went backwards.
-     */
+    // XXX-BD: gettimeofday isn't necessarily monotonic so return the smallest
+    // non-zero delta if time went backwards.
     if ((*this) < other)
         return datetime::delta::from_microseconds(1);
     return datetime::delta::from_microseconds(to_microseconds() -
