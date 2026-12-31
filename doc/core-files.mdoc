@@ -1,0 +1,76 @@
+.\" Copyright 2026 The Kyua Authors.
+.\" All rights reserved.
+.\"
+.\" SPDX-License-Identifier: BSD-2-Clause
+When the operating system reports that a test program dumped core,
+.Nm
+attempts to locate the core file and obtain a stack trace using GDB.
+The stack trace or a diagnostic message is appended to the standard error
+of the test program.
+A reported dump does not guarantee that a local file exists.
+.Pp
+The following core file naming patterns are supported:
+.Bl -tag -width XX
+.It Linux
+.Pa core ,
+.Pa core.%p
+and
+.Pa /cores/core.%p
+in
+.Va kernel.core_pattern .
+If
+.Va kernel.core_uses_pid
+is enabled, Kyua looks for
+.Pa core.\& Ns Ar pid
+instead of
+.Pa core .
+.It Fx and Dx
+.Pa %N.core
+and
+.Pa /cores/core.%P
+in
+.Va kern.corefile .
+.It Nx
+.Pa %n.core
+in
+.Va kern.defcorename .
+.It Ox
+The program name followed by
+.Pa .core .
+.It macOS
+.Pa /cores/core.%P
+in
+.Va kern.corefile .
+.It illumos
+The per-process file
+.Pa core .
+.El
+.Pp
+In the patterns above,
+.Sq \&%N
+and
+.Sq \&%n
+denote the program name, and
+.Sq \&%P
+and
+.Sq \&%p
+denote the process identifier.
+.Pp
+Kyua resolves relative names in the test's initial work directory.
+For a file named after the program, Kyua also checks the directory
+containing the executable if its path is absolute.
+A test that changes directories or overrides inherited settings may
+leave its dump elsewhere.
+.Pp
+If Kyua cannot determine the system configuration, it first looks for
+the program name followed by
+.Pa .core
+in the directories described above.
+It then looks for
+.Pa core.\& Ns Ar pid
+first in the work directory and then in
+.Pa /cores .
+.Pp
+Kyua skips this search when dumps are disabled, the configured pattern
+is unsupported, or the kernel forwards dumps to an external handler
+such as systemd-coredump.

@@ -2,7 +2,7 @@
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-3-Clause
-.Dd October 13, 2014
+.Dd December 31, 2026
 .Dt KYUA-TEST 1
 .Os
 .Sh NAME
@@ -62,6 +62,8 @@ __include__ results-files.mdoc
 __include__ test-filters.mdoc
 .Ss Test isolation
 __include__ test-isolation.mdoc
+.Ss Core files and stack traces
+__include__ core-files.mdoc
 .Sh EXIT STATUS
 The
 .Nm

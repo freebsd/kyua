@@ -18,6 +18,7 @@ extern "C" {
 #include <iostream>
 #include <sstream>
 
+#include "utils/coredump.ipp"
 #include "utils/datetime.hpp"
 #include "utils/env.hpp"
 #include "utils/fs/operations.hpp"
@@ -278,18 +279,144 @@ ATF_TEST_CASE_BODY(find_gdb__bogus_value)
     ATF_REQUIRE(!gdb);
 }
 
+ATF_TEST_CASE_WITHOUT_HEAD(core_dump_config__linux);
+ATF_TEST_CASE_BODY(core_dump_config__linux)
+{
+    using namespace utils::coredump;
+    const auto check_pattern = [](const char* pattern,
+                                  std::optional<bool> uses_pid,
+                                  const char* expected) {
+        const auto config = linux_config(pattern, uses_pid);
+        ATF_REQUIRE(config.mode == core_dump_mode::file);
+        ATF_REQUIRE_EQ(pattern, config.pattern);
+        ATF_REQUIRE_EQ(1U, config.paths.size());
+        ATF_REQUIRE_EQ(expected, config.paths.front().pattern);
+    };
+
+    check_pattern("core", false, "core");
+    check_pattern("core", true, "core.%P");
+
+    // An explicit PID suffix is independent of core_uses_pid.
+    check_pattern("core.%p", false, "core.%P");
+    check_pattern("core.%p", true, "core.%P");
+    check_pattern("core.%p", std::nullopt, "core.%P");
+    check_pattern("/cores/core.%p", false, "/cores/core.%P");
+    check_pattern("/cores/core.%p", true, "/cores/core.%P");
+    check_pattern("/cores/core.%p", std::nullopt, "/cores/core.%P");
+
+    const auto fallback = linux_config("core", std::nullopt);
+    ATF_REQUIRE(fallback.mode == core_dump_mode::unknown);
+    ATF_REQUIRE_EQ(4U, fallback.paths.size());
+    ATF_REQUIRE_EQ("core.%P", fallback.paths[2].pattern);
+    ATF_REQUIRE_EQ("/cores/core.%P", fallback.paths[3].pattern);
+
+    for (const auto pattern : { "|/handler %p", "@/socket" }) {
+        const auto handler = linux_config(pattern, std::nullopt);
+        ATF_REQUIRE(handler.mode == core_dump_mode::external_handler);
+        ATF_REQUIRE(handler.paths.empty());
+    }
+
+    const auto unsupported = linux_config("core.%t", false);
+    ATF_REQUIRE(unsupported.mode == core_dump_mode::unsupported);
+    ATF_REQUIRE(unsupported.paths.empty());
+    ATF_REQUIRE(lookup_failure(unsupported).find("core.%t") !=
+                std::string::npos);
+    ATF_REQUIRE(linux_config("core.%P", true).mode ==
+                core_dump_mode::unsupported);
+}
+
+ATF_TEST_CASE_WITHOUT_HEAD(match_core_rules__bsd);
+ATF_TEST_CASE_BODY(match_core_rules__bsd)
+{
+    using namespace utils::coredump;
+    using enum utils::operating_system;
+    const auto freebsd = get_platform_config(os_freebsd);
+    const auto netbsd = get_platform_config(os_netbsd);
+
+    const auto paths = match_core_rules(freebsd.rules, "%N.core");
+    ATF_REQUIRE_EQ(2U, paths.size());
+    ATF_REQUIRE(paths[0].directory == work_directory);
+    ATF_REQUIRE(paths[1].directory == program_directory);
+    ATF_REQUIRE(match_core_rules(freebsd.rules, "%n.core").empty());
+    ATF_REQUIRE(match_core_rules(freebsd.rules, "/custom/%N.core").empty());
+
+    const auto translated = match_core_rules(netbsd.rules, "%n.core");
+    ATF_REQUIRE_EQ(2U, translated.size());
+    ATF_REQUIRE_EQ("%N.core", translated.front().pattern);
+}
+
+ATF_TEST_CASE_WITHOUT_HEAD(find_core__policy);
+ATF_TEST_CASE_BODY(find_core__policy)
+{
+    using namespace utils::coredump;
+    const auto status = process::status::fake_signaled(SIGILL, true);
+    const fs::path program("example");
+    const fs::path work(".");
+
+    // A known configuration ignores stale legacy files.
+    atf::utils::create_file("example.core", "legacy");
+    const auto configured = core_dump_config::file_config(linux_rules, "core");
+    ATF_REQUIRE(!utils::find_core(configured, program, status, work));
+
+    const auto fallback = core_dump_config::unknown_config();
+    const auto legacy = utils::find_core(fallback, program, status, work);
+    ATF_REQUIRE(legacy);
+    ATF_REQUIRE_EQ(work / "example.core", *legacy);
+
+    atf::utils::create_file("core", "configured");
+    const auto found = utils::find_core(configured, program, status, work);
+    ATF_REQUIRE(found);
+    ATF_REQUIRE_EQ(work / "core", *found);
+
+    for (const auto mode :
+         { core_dump_mode::disabled, core_dump_mode::external_handler,
+           core_dump_mode::unsupported }) {
+        const core_dump_config unavailable{ mode, {}, {} };
+        ATF_REQUIRE(!utils::find_core(unavailable, program, status, work));
+    }
+}
+
+ATF_TEST_CASE_WITHOUT_HEAD(find_core__patterns);
+ATF_TEST_CASE_BODY(find_core__patterns)
+{
+    using namespace utils::coredump;
+    const auto status = process::status::fake_signaled(SIGILL, true);
+
+    // Skip invalid patterns even if files with those names exist.
+    atf::utils::create_file("%", "");
+    atf::utils::create_file("%X", "");
+
+    // The %P in the program name must survive expansion.
+    const auto name = "a%P.%" + std::to_string(status.dead_pid());
+    atf::utils::create_file(name, "");
+    const core_dump_config config{
+        core_dump_mode::file,
+        "",
+        {
+            { "", work_directory },
+            { "%", work_directory },
+            { "%X", work_directory },
+            { "%N.%%%P", work_directory },
+        },
+    };
+    const auto path = utils::find_core(config, fs::path("a%P"), status,
+                                       fs::path("."));
+    ATF_REQUIRE(path);
+    ATF_REQUIRE_EQ(name, path->leaf_name());
+}
+
 ATF_TEST_CASE_WITHOUT_HEAD(find_core__found__short);
 ATF_TEST_CASE_BODY(find_core__found__short)
 {
     const process::status status = generate_core(this, "short");
     INV(status.coredump());
-    const optional<fs::path> core_name = utils::find_core(fs::path("short"),
-                                                          status,
-                                                          fs::path("."));
+    const auto core_name =
+        utils::find_core(utils::coredump::get_core_dump_config(),
+                         fs::path("short"), status, fs::path("."));
     if (!core_name)
         fail("Core dumped, but no candidates found");
-    ATF_REQUIRE(core_name.get().str().find("core") != std::string::npos);
-    ATF_REQUIRE(fs::exists(core_name.get()));
+    ATF_REQUIRE(core_name->str().find("core") != std::string::npos);
+    ATF_REQUIRE(fs::exists(*core_name));
 }
 
 ATF_TEST_CASE_WITHOUT_HEAD(find_core__found__long);
@@ -298,24 +425,25 @@ ATF_TEST_CASE_BODY(find_core__found__long)
     const process::status status =
         generate_core(this, "long-name-that-may-be-truncated-in-some-systems");
     INV(status.coredump());
-    const optional<fs::path> core_name = utils::find_core(
+    const auto core_name = utils::find_core(
+        utils::coredump::get_core_dump_config(),
         fs::path("long-name-that-may-be-truncated-in-some-systems"), status,
         fs::path("."));
     if (!core_name)
         fail("Core dumped, but no candidates found");
-    ATF_REQUIRE(core_name.get().str().find("core") != std::string::npos);
-    ATF_REQUIRE(fs::exists(core_name.get()));
+    ATF_REQUIRE(core_name->str().find("core") != std::string::npos);
+    ATF_REQUIRE(fs::exists(*core_name));
 }
 
 ATF_TEST_CASE_WITHOUT_HEAD(find_core__not_found);
 ATF_TEST_CASE_BODY(find_core__not_found)
 {
     const process::status status = process::status::fake_signaled(SIGILL, true);
-    const optional<fs::path> core_name = utils::find_core(fs::path("missing"),
-                                                          status,
-                                                          fs::path("."));
+    const auto core_name =
+        utils::find_core(utils::coredump::get_core_dump_config(),
+                         fs::path("missing"), status, fs::path("."));
     if (core_name)
-        fail("Core not dumped, but candidate found: " + core_name.get().str());
+        fail("Core not dumped, but candidate found: " + core_name->str());
 }
 
 ATF_TEST_CASE(dump_stacktrace__integration);
@@ -382,32 +510,22 @@ ATF_TEST_CASE_BODY(dump_stacktrace__ok)
 ATF_TEST_CASE_WITHOUT_HEAD(dump_stacktrace__cannot_find_core);
 ATF_TEST_CASE_BODY(dump_stacktrace__cannot_find_core)
 {
-    // Make sure we can find a GDB binary so that we don't fail the test for
-    // the wrong reason.
-    utils::setenv("PATH", ".");
-    utils::builtin_gdb = "fake-gdb";
-    atf::utils::create_file("fake-gdb", "unused");
-
     executor::executor_handle handle = executor::setup();
     executor::exit_handle exit_handle = generate_core(this, "short", handle);
 
-    const optional<fs::path> core_name =
-        utils::find_core(fs::path("short"), exit_handle.status().get(),
-                         exit_handle.work_directory());
-    if (core_name) {
-        // This is needed even if we provide a different basename to
-        // dump_stacktrace below because the system policies may be generating
-        // core dumps by PID, not binary name.
-        std::cout << "Removing core dump: " << core_name << '\n';
-        fs::unlink(core_name.get());
-    }
+    const auto core_name = utils::find_core(
+        utils::coredump::get_core_dump_config(), fs::path("short"),
+        exit_handle.status().get(), exit_handle.work_directory());
+    if (core_name)
+        fs::unlink(*core_name);
 
-    utils::dump_stacktrace(fs::path("fake"), handle, exit_handle);
+    utils::dump_stacktrace(fs::path("short"), handle, exit_handle);
 
     atf::utils::cat_file(exit_handle.stdout_file().str(), "stdout: ");
     atf::utils::cat_file(exit_handle.stderr_file().str(), "stderr: ");
-    ATF_REQUIRE(atf::utils::grep_file("Cannot find any core file",
-                                      exit_handle.stderr_file().str()));
+    ATF_REQUIRE(atf::utils::grep_file(
+        "Cannot find a core file|Cannot determine the core dump configuration",
+        exit_handle.stderr_file().str()));
 
     exit_handle.cleanup();
     handle.cleanup();
@@ -422,7 +540,7 @@ ATF_TEST_CASE_BODY(dump_stacktrace__cannot_find_gdb)
     executor::executor_handle handle = executor::setup();
     executor::exit_handle exit_handle = generate_core(this, "short", handle);
 
-    utils::dump_stacktrace(fs::path("fake"), handle, exit_handle);
+    utils::dump_stacktrace(fs::path("short"), handle, exit_handle);
 
     ATF_REQUIRE(atf::utils::grep_file(
         "Cannot find GDB binary; builtin was 'missing-gdb'",
@@ -553,6 +671,11 @@ ATF_INIT_TEST_CASES(tcs)
     ATF_ADD_TEST_CASE(tcs, find_gdb__search_builtin__fail);
     ATF_ADD_TEST_CASE(tcs, find_gdb__bogus_value);
 
+    ATF_ADD_TEST_CASE(tcs, core_dump_config__linux);
+    ATF_ADD_TEST_CASE(tcs, match_core_rules__bsd);
+
+    ATF_ADD_TEST_CASE(tcs, find_core__policy);
+    ATF_ADD_TEST_CASE(tcs, find_core__patterns);
     ATF_ADD_TEST_CASE(tcs, find_core__found__short);
     ATF_ADD_TEST_CASE(tcs, find_core__found__long);
     ATF_ADD_TEST_CASE(tcs, find_core__not_found);

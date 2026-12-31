@@ -32,6 +32,7 @@
 #if !defined(ENGINE_STACKTRACE_HPP)
 #define ENGINE_STACKTRACE_HPP
 
+#include <optional>
 #include <ostream>
 
 #include "utils/datetime_fwd.hpp"
@@ -42,14 +43,19 @@
 
 namespace utils {
 
+namespace coredump {
+struct core_dump_config;
+}
+
 extern const char* builtin_gdb;
 extern utils::datetime::delta gdb_timeout;
 
 utils::optional<utils::fs::path> find_gdb(void);
 
-utils::optional<utils::fs::path> find_core(const utils::fs::path&,
-                                           const utils::process::status&,
-                                           const utils::fs::path&);
+std::optional<utils::fs::path> find_core(const coredump::core_dump_config&,
+                                         const utils::fs::path&,
+                                         const utils::process::status&,
+                                         const utils::fs::path&);
 
 bool unlimit_core_size(void);
 

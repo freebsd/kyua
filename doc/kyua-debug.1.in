@@ -2,7 +2,7 @@
 .\" All rights reserved.
 .\"
 .\" SPDX-License-Identifier: BSD-3-Clause
-.Dd April 18, 2026
+.Dd December 31, 2026
 .Dt KYUA-DEBUG 1
 .Os
 .Sh NAME
@@ -129,6 +129,8 @@ __include__ build-root.mdoc COMMAND=debug
 __include__ test-filters.mdoc
 .Ss Test isolation
 __include__ test-isolation.mdoc
+.Ss Core files and stack traces
+__include__ core-files.mdoc
 .Sh EXIT STATUS
 The
 .Nm

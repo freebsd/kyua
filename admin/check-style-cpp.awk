@@ -40,7 +40,7 @@ BEGIN {
     warn("Undesired usage of #ifndef; use #if !defined()")
 }
 
-/assert[ \t]*\(/ {
+/(^|[^[:alnum:]_])assert[ \t]*\(/ {
     warn("Use the macros in sanity.hpp instead of assert");
 }
 
