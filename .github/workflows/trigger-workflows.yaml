@@ -55,19 +55,24 @@ jobs:
                            - "!INSTALL.md"
                            - "!LICENSE"
                            - "!README*"
+                       # I tried using double-star globs here, but they didn't work as desired.
                        san_build:
-                           - "!misc/**"
-                           - "!NEWS*"
-                           - "!*.[1-9]"
-                           - "!*.[1-9].in"
+                           - "!doc/*.[1-9]"
+                           - "!doc/*.[1-9].in"
+                           - "!doc/*.mdoc"
+                           - "!store/*.sql"
+                           - "!*/*.md"
                            - "!*.md"
-                           - "!*.mdoc"
-                           - "!*.sql"
+                           - "!misc/*"
+                           - "!NEWS*"
             - name: Summary
               env:
                   RUN_BUILD: ${{ steps.fcf.outputs.build_any_modified }}
                   SAN_BUILD: ${{ steps.fcf.outputs.san_build_any_modified }}
               run: |
+                  set -x
+                  echo ${{ steps.fcf.outputs.build_all_changed_files }}
+                  echo ${{ steps.fcf.outputs.san_build_all_changed_files }}
                   echo "Full build: ${RUN_BUILD}"
                   printf "Build with Sanitizers on: "
                   if [ "${RUN_BUILD}" = "true" ] && \
