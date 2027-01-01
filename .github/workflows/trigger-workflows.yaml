@@ -28,9 +28,19 @@ jobs:
         name: Determining What to Run
         runs-on: ubuntu-latest
         outputs:
+            # The following is _not_ a typo!
+            #
+            # Run linter rules on changed files (ACMR), but not modified files
+            # (ACMRD).
+            #
+            # Similarly, trigger a basic build with any modified files
+            # (ACMRD), since deleted files could impact the build.
+            #
+            # Don't waste cycles on SAN builds with deleted files by only
+            # triggering with modified files (ACMR).
             changed_files: ${{ steps.acf.outputs.all_changed_files }}
             do_build: ${{ steps.fcf.outputs.build_any_modified }}
-            do_san_build: ${{ steps.fcf.outputs.san_build_any_modified }}
+            do_san_build: ${{ steps.fcf.outputs.san_build_any_changed }}
         permissions:
             pull-requests: read
 
@@ -44,42 +54,57 @@ jobs:
               id: fcf  # "filtered-changed-files"
               uses: tj-actions/changed-files@9426d40962ed5378910ee2e21d5f8c6fcbf2dd96  # v47.0.6
               with:
-                  # `do_build` is a superset of `san_build`. Don't
-                  # repeat `do_build`'s list of files in `san_build`.
                   files_yaml: |
                        build:
-                           - "!admin/*.sh"
-                           - "!.clang-format"
-                           - "!.github/workflows/commit-check.yaml"
-                           - "!.gitignore"
-                           - "!INSTALL.md"
-                           - "!LICENSE"
-                           - "!README*"
-                       # I tried using double-star globs here, but they didn't work as desired.
+                           - "AUTHORS"
+                           - "CONTRIBUTORS"
+                           - "Doxyfile.in"
+                           - "LICENSE"
+                           - "NEWS*"
+                           - "admin/ci-build/**"
+                           - "admin/clean-all.sh"
+                           - "configure.ac"
+                           - "doc/**"
+                           - "m4/**"
+                           - "misc/**"
+                           - ".github/actions/distcheck/**"
+                           - ".github/workflows/distcheck.yaml"
+                           - ".github/workflows/trigger-workflows.yaml"
+                           - "**/Kyuafile*"
+                           - "**/Makefile.am*"
+                           - "**.cpp"
+                           - "**.hpp"
+                           - "**.ipp"
+                           - "**.sh"
+
                        san_build:
-                           - "!doc/*.[1-9]"
-                           - "!doc/*.[1-9].in"
-                           - "!doc/*.mdoc"
-                           - "!store/*.sql"
-                           - "!*/*.md"
-                           - "!*.md"
-                           - "!misc/*"
-                           - "!NEWS*"
+                           - "admin/ci-build/**"
+                           - "admin/clean-all.sh"
+                           - "configure.ac"
+                           - "m4/**"
+                           - ".github/actions/distcheck/**"
+                           - ".github/workflows/distcheck.yaml"
+                           - ".github/workflows/trigger-workflows.yaml"
+                           - "**/Makefile.am*"
+                           - "**.cpp"
+                           - "**.hpp"
+                           - "**.ipp"
+                           - "**.sh"
+
             - name: Summary
               env:
                   RUN_BUILD: ${{ steps.fcf.outputs.build_any_modified }}
-                  SAN_BUILD: ${{ steps.fcf.outputs.san_build_any_modified }}
+                  SAN_BUILD: ${{ steps.fcf.outputs.san_build_any_changed }}
               run: |
-                  set -x
-                  echo ${{ steps.fcf.outputs.build_all_changed_files }}
-                  echo ${{ steps.fcf.outputs.san_build_all_changed_files }}
-                  echo "Full build: ${RUN_BUILD}"
-                  printf "Build with Sanitizers on: "
-                  if [ "${RUN_BUILD}" = "true" ] && \
-                     [ "${SAN_BUILD}" = "true" ]; then
-                      echo "true"
-                  else
-                      echo "false"
+                  echo "Build (sanitizers off): ${RUN_BUILD}"
+                  if ${RUN_BUILD}; then
+                      echo "Files that triggered event:"
+                      echo "${{ steps.fcf.outputs.build_all_modified_files }}"
+                  fi
+                  echo "Build (sanitizers on): ${SAN_BUILD}"
+                  if ${SAN_BUILD}; then
+                      echo "Files that triggered event:"
+                      echo "${{ steps.fcf.outputs.san_build_all_changed_files }}"
                   fi
 
     lint:
