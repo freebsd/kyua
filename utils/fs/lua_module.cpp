@@ -3,6 +3,7 @@
 //
 // SPDX-License-Identifier: BSD-3-Clause
 
+#include "config.h"
 #include "utils/fs/lua_module.hpp"
 
 extern "C" {
@@ -13,7 +14,11 @@ extern "C" {
 #include <cstring>
 #include <lutok/operations.hpp>
 #include <lutok/stack_cleaner.hpp>
+#if defined(HAVE_LUTOK_STATE_IPP)
 #include <lutok/state.ipp>
+#else
+#include <lutok/state.hpp>
+#endif
 #include <stdexcept>
 #include <string>
 
