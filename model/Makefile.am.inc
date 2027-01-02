@@ -60,32 +60,40 @@ EXTRA_DIST += $(tests_model_DATA)
 
 tests_model_PROGRAMS = model/context_test
 model_context_test_SOURCES = model/context_test.cpp
-model_context_test_CXXFLAGS = $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS)
+model_context_test_CXXFLAGS = \
+    $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 model_context_test_LDADD = $(MODEL_LIBS) $(ATF_CXX_LIBS)
 
 tests_model_PROGRAMS += model/exceptions_test
 model_exceptions_test_SOURCES = model/exceptions_test.cpp
-model_exceptions_test_CXXFLAGS = $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS)
+model_exceptions_test_CXXFLAGS = \
+    $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 model_exceptions_test_LDADD = $(MODEL_LIBS) $(ATF_CXX_LIBS)
 
 tests_model_PROGRAMS += model/metadata_test
 model_metadata_test_SOURCES = model/metadata_test.cpp
-model_metadata_test_CXXFLAGS = $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS)
+model_metadata_test_CXXFLAGS = \
+    $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 model_metadata_test_LDADD = $(MODEL_LIBS) $(ATF_CXX_LIBS)
 
 tests_model_PROGRAMS += model/test_case_test
 model_test_case_test_SOURCES = model/test_case_test.cpp
-model_test_case_test_CXXFLAGS = $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS)
+model_test_case_test_CXXFLAGS = \
+    $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 model_test_case_test_LDADD = $(MODEL_LIBS) $(ATF_CXX_LIBS)
 
 tests_model_PROGRAMS += model/test_program_test
 model_test_program_test_SOURCES = model/test_program_test.cpp
-model_test_program_test_CXXFLAGS = $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS)
+model_test_program_test_CXXFLAGS = \
+    $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 model_test_program_test_LDADD = $(MODEL_LIBS) $(ATF_CXX_LIBS)
 
 tests_model_PROGRAMS += model/test_result_test
 model_test_result_test_SOURCES = model/test_result_test.cpp
-model_test_result_test_CXXFLAGS = $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS)
+model_test_result_test_CXXFLAGS = \
+    $(MODEL_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 model_test_result_test_LDADD = $(MODEL_LIBS) $(ATF_CXX_LIBS)
 
 endif
+
+# vim: syntax=make

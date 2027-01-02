@@ -12,3 +12,5 @@ libengine_prepare_la_SOURCES  = engine/prepare/prepare.hpp
 libengine_prepare_la_SOURCES += engine/prepare/prepare.cpp
 libengine_prepare_la_SOURCES +=	engine/prepare/prepare_all.hpp
 libengine_prepare_la_SOURCES += engine/prepare/prepare_all.cpp
+
+# vim: syntax=make

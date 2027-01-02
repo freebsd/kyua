@@ -36,55 +36,57 @@ integration_helpers_bad_test_program_SOURCES = \
 tests_integration_helpers_PROGRAMS += integration/helpers/bogus_test_cases
 integration_helpers_bogus_test_cases_SOURCES = \
     integration/helpers/bogus_test_cases.cpp
-integration_helpers_bogus_test_cases_CXXFLAGS = $(ATF_CXX_CFLAGS)
+integration_helpers_bogus_test_cases_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_bogus_test_cases_LDADD = $(ATF_CXX_LIBS)
 
 tests_integration_helpers_PROGRAMS += integration/helpers/config
 integration_helpers_config_SOURCES = integration/helpers/config.cpp
-integration_helpers_config_CXXFLAGS = $(ATF_CXX_CFLAGS)
+integration_helpers_config_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_config_LDADD = $(ATF_CXX_LIBS)
 
 tests_integration_helpers_PROGRAMS += integration/helpers/dump_env
 integration_helpers_dump_env_SOURCES = integration/helpers/dump_env.cpp
-integration_helpers_dump_env_CXXFLAGS = $(UTILS_CFLAGS)
+integration_helpers_dump_env_CXXFLAGS = $(UTILS_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_dump_env_LDADD = $(UTILS_LIBS)
 
 tests_integration_helpers_PROGRAMS += integration/helpers/expect_all_pass
 integration_helpers_expect_all_pass_SOURCES = \
     integration/helpers/expect_all_pass.cpp
-integration_helpers_expect_all_pass_CXXFLAGS = $(ATF_CXX_CFLAGS)
+integration_helpers_expect_all_pass_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_expect_all_pass_LDADD = $(ATF_CXX_LIBS)
 
 tests_integration_helpers_PROGRAMS += integration/helpers/expect_some_fail
 integration_helpers_expect_some_fail_SOURCES = \
     integration/helpers/expect_some_fail.cpp
-integration_helpers_expect_some_fail_CXXFLAGS = $(ATF_CXX_CFLAGS)
+integration_helpers_expect_some_fail_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_expect_some_fail_LDADD = $(ATF_CXX_LIBS)
 
 tests_integration_helpers_PROGRAMS += integration/helpers/interrupts
 integration_helpers_interrupts_SOURCES = integration/helpers/interrupts.cpp
-integration_helpers_interrupts_CXXFLAGS = $(ATF_CXX_CFLAGS)
+integration_helpers_interrupts_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_interrupts_LDADD = $(ATF_CXX_LIBS)
 
 tests_integration_helpers_PROGRAMS += integration/helpers/metadata
 integration_helpers_metadata_SOURCES = integration/helpers/metadata.cpp
-integration_helpers_metadata_CXXFLAGS = $(ATF_CXX_CFLAGS)
+integration_helpers_metadata_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_metadata_LDADD = $(ATF_CXX_LIBS)
 
 tests_integration_helpers_PROGRAMS += integration/helpers/race
 integration_helpers_race_SOURCES = integration/helpers/race.cpp
-integration_helpers_race_CXXFLAGS = $(UTILS_CFLAGS)
+integration_helpers_race_CXXFLAGS = $(UTILS_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_race_LDADD = $(UTILS_LIBS)
 
 tests_integration_helpers_PROGRAMS += integration/helpers/simple_all_pass
 integration_helpers_simple_all_pass_SOURCES = \
     integration/helpers/simple_all_pass.cpp
-integration_helpers_simple_all_pass_CXXFLAGS = $(ATF_CXX_CFLAGS)
+integration_helpers_simple_all_pass_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_simple_all_pass_LDADD = $(ATF_CXX_LIBS)
 
 tests_integration_helpers_PROGRAMS += integration/helpers/simple_some_fail
 integration_helpers_simple_some_fail_SOURCES = \
     integration/helpers/simple_some_fail.cpp
-integration_helpers_simple_some_fail_CXXFLAGS = $(ATF_CXX_CFLAGS)
+integration_helpers_simple_some_fail_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 integration_helpers_simple_some_fail_LDADD = $(ATF_CXX_LIBS)
 endif
+
+# vim: syntax=make

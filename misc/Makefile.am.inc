@@ -30,3 +30,5 @@ dist_misc_DATA  = misc/context.html
 dist_misc_DATA += misc/index.html
 dist_misc_DATA += misc/report.css
 dist_misc_DATA += misc/test_result.html
+
+# vim: syntax=make
