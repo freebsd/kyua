@@ -347,15 +347,20 @@ ATF_TEST_CASE_BODY(expire_before_firing)
 ATF_TEST_CASE(reprogram_from_scratch);
 ATF_TEST_CASE_HEAD(reprogram_from_scratch)
 {
-    set_md_var("timeout", "20");
+    set_md_var("descr",
+               "Timers can be programmed again after canceling the last "
+               "active timer");
+    set_md_var("timeout", "10");
 }
 ATF_TEST_CASE_BODY(reprogram_from_scratch)
 {
     std::vector<int> items;
 
     {
-        auto timer1 = std::make_unique<delayed_inserter>(
-            datetime::delta(0, 100000), items, 1);
+        // Keep the deadline beyond the test timeout so the first timer
+        // remains active until we cancel it.
+        auto timer1 = std::make_unique<delayed_inserter>(datetime::delta(60, 0),
+                                                         items, 1);
         timer1->unprogram();
     }
 
