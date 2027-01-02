@@ -100,106 +100,127 @@ EXTRA_DIST += $(tests_engine_DATA)
 
 tests_engine_PROGRAMS = engine/atf_helpers
 engine_atf_helpers_SOURCES = engine/atf_helpers.cpp
-engine_atf_helpers_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_atf_helpers_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_atf_helpers_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/atf_test
 engine_atf_test_SOURCES = engine/atf_test.cpp
-engine_atf_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_atf_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_atf_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/atf_list_test
 engine_atf_list_test_SOURCES = engine/atf_list_test.cpp
-engine_atf_list_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_atf_list_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_atf_list_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/atf_result_test
 engine_atf_result_test_SOURCES = engine/atf_result_test.cpp
-engine_atf_result_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_atf_result_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_atf_result_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/config_test
 engine_config_test_SOURCES = engine/config_test.cpp
-engine_config_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_config_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_config_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/exceptions_test
 engine_exceptions_test_SOURCES = engine/exceptions_test.cpp
-engine_exceptions_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_exceptions_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_exceptions_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/filters_test
 engine_filters_test_SOURCES = engine/filters_test.cpp
-engine_filters_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_filters_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_filters_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/googletest_helpers
 engine_googletest_helpers_SOURCES = engine/googletest_helpers.cpp
-engine_googletest_helpers_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_googletest_helpers_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_googletest_helpers_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/googletest_test
 engine_googletest_test_SOURCES = engine/googletest_test.cpp
-engine_googletest_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_googletest_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_googletest_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/googletest_list_test
 engine_googletest_list_test_SOURCES = engine/googletest_list_test.cpp
-engine_googletest_list_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_googletest_list_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_googletest_list_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/googletest_result_test
 engine_googletest_result_test_SOURCES = engine/googletest_result_test.cpp
-engine_googletest_result_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_googletest_result_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_googletest_result_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/kyuafile_test
 engine_kyuafile_test_SOURCES = engine/kyuafile_test.cpp
-engine_kyuafile_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_kyuafile_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_kyuafile_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/plain_helpers
 engine_plain_helpers_SOURCES = engine/plain_helpers.cpp
-engine_plain_helpers_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_plain_helpers_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_plain_helpers_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/plain_test
 engine_plain_test_SOURCES = engine/plain_test.cpp
-engine_plain_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_plain_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_plain_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/requirements_test
 engine_requirements_test_SOURCES = engine/requirements_test.cpp
-engine_requirements_test_CXXFLAGS = $(ENGINE_CFLAGS) $(UTILS_TEST_CFLAGS) \
-                                    $(ATF_CXX_CFLAGS)
+engine_requirements_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(UTILS_TEST_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_requirements_test_LDADD = $(ENGINE_LIBS) $(UTILS_TEST_LIBS) \
                                  $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/scanner_test
 engine_scanner_test_SOURCES = engine/scanner_test.cpp
-engine_scanner_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_scanner_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_scanner_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/tap_helpers
 engine_tap_helpers_SOURCES = engine/tap_helpers.cpp
-engine_tap_helpers_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_tap_helpers_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_tap_helpers_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/tap_test
 engine_tap_test_SOURCES = engine/tap_test.cpp
-engine_tap_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_tap_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_tap_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/tap_parser_test
 engine_tap_parser_test_SOURCES = engine/tap_parser_test.cpp
-engine_tap_parser_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_tap_parser_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_tap_parser_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 
 tests_engine_PROGRAMS += engine/scheduler_test
 engine_scheduler_test_SOURCES = engine/scheduler_test.cpp
-engine_scheduler_test_CXXFLAGS = $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS)
+engine_scheduler_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 engine_scheduler_test_LDADD = $(ENGINE_LIBS) $(ATF_CXX_LIBS)
 endif
 
 include engine/execenv/Makefile.am.inc
 include engine/prepare/Makefile.am.inc
+
+# vim: syntax=make

@@ -49,26 +49,33 @@ EXTRA_DIST += $(tests_utils_text_DATA)
 
 tests_utils_text_PROGRAMS = utils/text/exceptions_test
 utils_text_exceptions_test_SOURCES = utils/text/exceptions_test.cpp
-utils_text_exceptions_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_text_exceptions_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_text_exceptions_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_text_PROGRAMS += utils/text/operations_test
 utils_text_operations_test_SOURCES = utils/text/operations_test.cpp
-utils_text_operations_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_text_operations_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_text_operations_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_text_PROGRAMS += utils/text/regex_test
 utils_text_regex_test_SOURCES = utils/text/regex_test.cpp
-utils_text_regex_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_text_regex_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_text_regex_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_text_PROGRAMS += utils/text/table_test
 utils_text_table_test_SOURCES = utils/text/table_test.cpp
-utils_text_table_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_text_table_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_text_table_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_text_PROGRAMS += utils/text/templates_test
 utils_text_templates_test_SOURCES = utils/text/templates_test.cpp
-utils_text_templates_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_text_templates_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_text_templates_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 endif
+
+# vim: syntax=make

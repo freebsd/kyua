@@ -78,32 +78,38 @@ EXTRA_DIST += $(tests_utils_DATA)
 
 tests_utils_PROGRAMS = utils/datetime_test
 utils_datetime_test_SOURCES = utils/datetime_test.cpp
-utils_datetime_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_datetime_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_datetime_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_PROGRAMS += utils/env_test
 utils_env_test_SOURCES = utils/env_test.cpp
-utils_env_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_env_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_env_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_PROGRAMS += utils/memory_test
 utils_memory_test_SOURCES = utils/memory_test.cpp
-utils_memory_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_memory_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_memory_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_PROGRAMS += utils/optional_test
 utils_optional_test_SOURCES = utils/optional_test.cpp
-utils_optional_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_optional_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_optional_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_PROGRAMS += utils/passwd_test
 utils_passwd_test_SOURCES = utils/passwd_test.cpp
-utils_passwd_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_passwd_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_passwd_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_PROGRAMS += utils/sanity_test
 utils_sanity_test_SOURCES = utils/sanity_test.cpp
-utils_sanity_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_sanity_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_sanity_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_PROGRAMS += utils/stacktrace_helper
@@ -111,17 +117,20 @@ utils_stacktrace_helper_SOURCES = utils/stacktrace_helper.cpp
 
 tests_utils_PROGRAMS += utils/stacktrace_test
 utils_stacktrace_test_SOURCES = utils/stacktrace_test.cpp
-utils_stacktrace_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_stacktrace_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_stacktrace_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_PROGRAMS += utils/stream_test
 utils_stream_test_SOURCES = utils/stream_test.cpp
-utils_stream_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_stream_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_stream_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_PROGRAMS += utils/units_test
 utils_units_test_SOURCES = utils/units_test.cpp
-utils_units_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_units_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_units_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 endif
 
@@ -134,3 +143,5 @@ include utils/process/Makefile.am.inc
 include utils/signals/Makefile.am.inc
 include utils/sqlite/Makefile.am.inc
 include utils/text/Makefile.am.inc
+
+# vim: syntax=make

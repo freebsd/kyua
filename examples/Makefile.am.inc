@@ -40,8 +40,10 @@ EXTRA_DIST += $(tests_examples_DATA)
 tests_examples_PROGRAMS = examples/syntax_test
 examples_syntax_test_SOURCES = examples/syntax_test.cpp
 examples_syntax_test_CPPFLAGS = -DKYUA_EXAMPLESDIR="\"$(examplesdir)\""
-examples_syntax_test_CXXFLAGS = $(ENGINE_CFLAGS) $(UTILS_CFLAGS) \
-                                $(ATF_CXX_CFLAGS)
+examples_syntax_test_CXXFLAGS = \
+    $(ENGINE_CFLAGS) $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 examples_syntax_test_LDADD = $(ENGINE_LIBS) $(UTILS_LIBS) \
                              $(ATF_CXX_LIBS)
 endif
+
+# vim: syntax=make

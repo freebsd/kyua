@@ -39,11 +39,15 @@ EXTRA_DIST += $(tests_utils_logging_DATA)
 
 tests_utils_logging_PROGRAMS = utils/logging/macros_test
 utils_logging_macros_test_SOURCES = utils/logging/macros_test.cpp
-utils_logging_macros_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_logging_macros_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_logging_macros_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_logging_PROGRAMS += utils/logging/operations_test
 utils_logging_operations_test_SOURCES = utils/logging/operations_test.cpp
-utils_logging_operations_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_logging_operations_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_logging_operations_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 endif
+
+# vim: syntax=make

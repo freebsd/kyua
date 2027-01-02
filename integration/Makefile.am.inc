@@ -150,3 +150,5 @@ integration/global_test: $(srcdir)/integration/global_test.sh $(ATF_SH_DEPS)
 endif
 
 include integration/helpers/Makefile.am.inc
+
+# vim: syntax=make

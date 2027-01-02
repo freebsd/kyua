@@ -150,3 +150,5 @@ doc/manbuild_test: $(srcdir)/doc/manbuild_test.sh Makefile
 	mv doc/manbuild_test.tmp doc/manbuild_test; \
 	chmod +x doc/manbuild_test
 endif
+
+# vim: syntax=make

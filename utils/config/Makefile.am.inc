@@ -55,31 +55,39 @@ EXTRA_DIST += $(tests_utils_config_DATA)
 
 tests_utils_config_PROGRAMS = utils/config/exceptions_test
 utils_config_exceptions_test_SOURCES = utils/config/exceptions_test.cpp
-utils_config_exceptions_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_config_exceptions_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_config_exceptions_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_config_PROGRAMS += utils/config/keys_test
 utils_config_keys_test_SOURCES = utils/config/keys_test.cpp
-utils_config_keys_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_config_keys_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_config_keys_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_config_PROGRAMS += utils/config/lua_module_test
 utils_config_lua_module_test_SOURCES = utils/config/lua_module_test.cpp
-utils_config_lua_module_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_config_lua_module_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_config_lua_module_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_config_PROGRAMS += utils/config/nodes_test
 utils_config_nodes_test_SOURCES = utils/config/nodes_test.cpp
-utils_config_nodes_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_config_nodes_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_config_nodes_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_config_PROGRAMS += utils/config/parser_test
 utils_config_parser_test_SOURCES = utils/config/parser_test.cpp
-utils_config_parser_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_config_parser_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_config_parser_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 
 tests_utils_config_PROGRAMS += utils/config/tree_test
 utils_config_tree_test_SOURCES = utils/config/tree_test.cpp
-utils_config_tree_test_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
+utils_config_tree_test_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 utils_config_tree_test_LDADD = $(UTILS_LIBS) $(ATF_CXX_LIBS)
 endif
+
+# vim: syntax=make

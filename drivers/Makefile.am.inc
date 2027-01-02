@@ -54,21 +54,26 @@ EXTRA_DIST += $(tests_drivers_DATA)
 
 tests_drivers_PROGRAMS = drivers/list_tests_helpers
 drivers_list_tests_helpers_SOURCES = drivers/list_tests_helpers.cpp
-drivers_list_tests_helpers_CXXFLAGS = $(ATF_CXX_CFLAGS)
+drivers_list_tests_helpers_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 drivers_list_tests_helpers_LDADD = $(ATF_CXX_LIBS)
 
 tests_drivers_PROGRAMS += drivers/list_tests_test
 drivers_list_tests_test_SOURCES = drivers/list_tests_test.cpp
-drivers_list_tests_test_CXXFLAGS = $(DRIVERS_CFLAGS) $(ATF_CXX_CFLAGS)
+drivers_list_tests_test_CXXFLAGS = \
+    $(DRIVERS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 drivers_list_tests_test_LDADD = $(DRIVERS_LIBS) $(ATF_CXX_LIBS)
 
 tests_drivers_PROGRAMS += drivers/report_junit_test
 drivers_report_junit_test_SOURCES = drivers/report_junit_test.cpp
-drivers_report_junit_test_CXXFLAGS = $(DRIVERS_CFLAGS) $(ATF_CXX_CFLAGS)
+drivers_report_junit_test_CXXFLAGS = \
+    $(DRIVERS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 drivers_report_junit_test_LDADD = $(DRIVERS_LIBS) $(ATF_CXX_LIBS)
 
 tests_drivers_PROGRAMS += drivers/scan_results_test
 drivers_scan_results_test_SOURCES = drivers/scan_results_test.cpp
-drivers_scan_results_test_CXXFLAGS = $(DRIVERS_CFLAGS) $(ATF_CXX_CFLAGS)
+drivers_scan_results_test_CXXFLAGS = \
+    $(DRIVERS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 drivers_scan_results_test_LDADD = $(DRIVERS_LIBS) $(ATF_CXX_LIBS)
 endif
+
+# vim: syntax=make

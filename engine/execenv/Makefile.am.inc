@@ -35,3 +35,5 @@ libengine_execenv_la_SOURCES += engine/execenv/execenv.cpp
 libengine_execenv_la_SOURCES +=	engine/execenv/execenv_fwd.hpp
 libengine_execenv_la_SOURCES += engine/execenv/execenv_host.hpp
 libengine_execenv_la_SOURCES += engine/execenv/execenv_host.cpp
+
+# vim: syntax=make

@@ -50,3 +50,5 @@ include os/freebsd/utils/Makefile.am.inc
 else
 libfreebsd_la_SOURCES += os/freebsd/execenv_jail_stub.cpp
 endif
+
+# vim: syntax=make

@@ -49,13 +49,14 @@ EXTRA_DIST += bootstrap/Kyuafile \
 
 tests_bootstrap_PROGRAMS = bootstrap/atf_helpers
 bootstrap_atf_helpers_SOURCES = bootstrap/atf_helpers.cpp
-bootstrap_atf_helpers_CXXFLAGS = $(ATF_CXX_CFLAGS)
+bootstrap_atf_helpers_CXXFLAGS = $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
 bootstrap_atf_helpers_LDADD = $(ATF_CXX_LIBS)
 
 tests_bootstrap_PROGRAMS += bootstrap/plain_helpers
 bootstrap_plain_helpers_SOURCES = bootstrap/plain_helpers.cpp
-bootstrap_plain_helpers_CXXFLAGS = $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS)
-bootstrap_plain_helpers_LDADD = $(UTILS_CFLAGS) $(ATF_CXX_LDADD)
+bootstrap_plain_helpers_CXXFLAGS = \
+    $(UTILS_CFLAGS) $(ATF_CXX_CFLAGS) $(AM_CXXFLAGS)
+bootstrap_plain_helpers_LDADD = $(ATF_CXX_LDADD)
 
 tests_bootstrap_SCRIPTS = bootstrap/testsuite
 @target_srcdir@bootstrap/package.m4: $(top_srcdir)/configure.ac
@@ -91,3 +92,5 @@ copy-bootstrap-testsuite:
 CLEANFILES += bootstrap/testsuite
 endif
 endif
+
+# vim: syntax=make
