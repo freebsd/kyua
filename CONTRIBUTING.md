@@ -31,6 +31,8 @@ Certain general criteria must be met before a PR is opened:
 
 Also, for code:
 * Code changes should include new test cases, when possible.
+* For guidance on writing reliable tests, see
+  [TESTING.md](/CONTRIBUTING.d/TESTING.md).
 * Code changes meet the conventions and style requirements described in
   [STYLE_GUIDE.md](/CONTRIBUTING.d/STYLE_GUIDE.md).
 * Each logical change is made via **separate commits** using the
