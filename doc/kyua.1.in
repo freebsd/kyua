@@ -200,7 +200,7 @@ this order:
 .Pa ${HOME}/.kyua/logs/
 if
 .Va HOME
-is defined.
+refers to an existing directory.
 .It
 .Pa ${TMPDIR}/
 if
@@ -307,8 +307,10 @@ stdout is connected to, and, if the guessing fails, this defaults to infinity.
 .It Va HOME
 Path to the user's home directory.
 .Nm
-uses this location to determine paths to configuration files and default log
-files.
+uses this location to determine the default paths for configuration
+files, log files and results files.
+If empty or not referring to an existing directory, this variable is
+ignored.
 .It Va TMPDIR
 Path to the system-wide temporary directory.
 .Nm

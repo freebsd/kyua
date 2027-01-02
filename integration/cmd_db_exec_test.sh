@@ -8,10 +8,10 @@
 #
 # Subsequent invocations of db-exec should just pick this new file up.
 create_empty_store() {
-    cat >Kyuafile <<EOF
+    cat >Kyuafile <<EOF || atf_fail "Failed to create Kyuafile"
 syntax(2)
 EOF
-    atf_check -s exit:0 -o ignore -e empty kyua test
+    atf_check -o ignore kyua test
 }
 
 
@@ -19,10 +19,8 @@ utils_test_case one_arg
 one_arg_body() {
     create_empty_store
 
-    atf_check -s exit:0 -o save:metadata.csv -e empty \
-        kyua db-exec "SELECT * FROM metadata"
-    atf_check -s exit:0 -o ignore -e empty \
-        grep 'schema_version,.*timestamp' metadata.csv
+    atf_check -o save:metadata.csv kyua db-exec "SELECT * FROM metadata"
+    atf_check grep -q 'schema_version,.*timestamp' metadata.csv
 }
 
 
@@ -30,18 +28,15 @@ utils_test_case many_args
 many_args_body() {
     create_empty_store
 
-    atf_check -s exit:0 -o save:metadata.csv -e empty \
-        kyua db-exec SELECT "*" FROM metadata
-    atf_check -s exit:0 -o ignore -e empty \
-        grep 'schema_version,.*timestamp' metadata.csv
+    atf_check -o save:metadata.csv kyua db-exec SELECT "*" FROM metadata
+    atf_check grep -q 'schema_version,.*timestamp' metadata.csv
 }
 
 
 utils_test_case no_args
 no_args_body() {
-    atf_check -s exit:3 -o empty -e match:"Not enough arguments" kyua db-exec
-    test ! -d .kyua/store/ || atf_fail "Database created but it should" \
-        "not have been"
+    atf_check -s exit:3 -e match:"Not enough arguments" kyua db-exec
+    atf_check test ! -d .kyua/store/
 }
 
 
@@ -49,48 +44,41 @@ utils_test_case invalid_statement
 invalid_statement_body() {
     create_empty_store
 
-    atf_check -s exit:1 -o empty -e match:"SQLite error.*foo" \
-        kyua db-exec foo
+    atf_check -s exit:1 -e match:"SQLite error.*foo" kyua db-exec foo
 }
 
 
 utils_test_case no_create_store
 no_create_store_body() {
-    atf_check -s exit:1 -o empty -e match:"No previous results.*not-here" \
+    atf_check -s exit:1 -e match:"No previous results.*not-here" \
         kyua db-exec --results-file=not-here "SELECT * FROM metadata"
-    if [ -f not-here ]; then
-        atf_fail "Database created but it should not have been"
-    fi
+    atf_check test ! -f not-here
 }
 
 
 utils_test_case results_file__default_home
 results_file__default_home_body() {
     HOME=home-dir
+    atf_check mkdir "${HOME}"
     create_empty_store
 
-    atf_check -s exit:0 -o save:metadata.csv -e empty \
-        kyua db-exec "SELECT * FROM metadata"
-    test -f home-dir/.kyua/store/*.db || atf_fail "Database not created in" \
-        "the home directory"
-    atf_check -s exit:0 -o ignore -e empty \
-        grep 'schema_version,.*timestamp' metadata.csv
+    atf_check -o save:metadata.csv kyua db-exec "SELECT * FROM metadata"
+    atf_check test -f home-dir/.kyua/store/*.db
+    atf_check grep -q 'schema_version,.*timestamp' metadata.csv
 }
 
 
 utils_test_case results_file__explicit__ok
 results_file__explicit__ok_body() {
     create_empty_store
-    mv .kyua/store/*.db custom.db
-    rmdir .kyua/store
+    atf_check mv .kyua/store/*.db custom.db
+    atf_check rmdir .kyua/store
 
     HOME=home-dir
-    atf_check -s exit:0 -o save:metadata.csv -e empty \
+    atf_check -o save:metadata.csv \
         kyua --logfile=/dev/null db-exec -r custom.db "SELECT * FROM metadata"
-    test ! -d home-dir/.kyua || atf_fail "Home directory created but this" \
-        "should not have happened"
-    atf_check -s exit:0 -o ignore -e empty \
-        grep 'schema_version,.*timestamp' metadata.csv
+    atf_check test ! -d home-dir/.kyua
+    atf_check grep -q 'schema_version,.*timestamp' metadata.csv
 }
 
 
@@ -99,7 +87,7 @@ results_file__explicit__fail_head() {
     atf_set "require.user" "unprivileged"
 }
 results_file__explicit__fail_body() {
-    atf_check -s exit:1 -o empty -e match:"No previous results.*foo.db" \
+    atf_check -s exit:1 -e match:"No previous results.*foo.db" \
         kyua db-exec --results-file=foo.db "SELECT * FROM metadata"
 }
 
@@ -113,16 +101,15 @@ no_headers_flag_body() {
     atf_check kyua db-exec "INSERT INTO data VALUES (65, 43, NULL)"
     atf_check kyua db-exec "INSERT INTO data VALUES (23, 42, 'foo')"
 
-    cat >expout <<EOF
+    cat >expout <<EOF || atf_fail "Failed to create expout"
 a,b,c
 23,42,foo
 65,43,NULL
 EOF
-    atf_check -s exit:0 -o file:expout -e empty \
-        kyua db-exec "SELECT * FROM data ORDER BY a"
+    atf_check -o file:expout kyua db-exec "SELECT * FROM data ORDER BY a"
 
-    tail -n 2 <expout >expout2
-    atf_check -s exit:0 -o file:expout2 -e empty \
+    atf_check -o save:expout2 tail -n 2 expout
+    atf_check -o file:expout2 \
         kyua db-exec --no-headers "SELECT * FROM data ORDER BY a"
 }
 

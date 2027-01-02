@@ -4,8 +4,10 @@
 // SPDX-License-Identifier: BSD-3-Clause
 
 #include <atf-c++.hpp>
+#include <filesystem>
 
 #include "utils/env.hpp"
+#include "utils/fs/operations.hpp"
 #include "utils/fs/path.hpp"
 #include "utils/optional.ipp"
 
@@ -69,14 +71,11 @@ ATF_TEST_CASE_BODY(getenv_with_default)
                    utils::getenv_with_default("__UNDEFINED_VARIABLE__", "foo"));
 }
 
-ATF_TEST_CASE_WITHOUT_HEAD(get_home__ok);
-ATF_TEST_CASE_BODY(get_home__ok)
+ATF_TEST_CASE_WITHOUT_HEAD(get_home__empty);
+ATF_TEST_CASE_BODY(get_home__empty)
 {
-    const fs::path home("/foo/bar");
-    utils::setenv("HOME", home.str());
-    const optional<fs::path> computed = utils::get_home();
-    ATF_REQUIRE(computed);
-    ATF_REQUIRE_EQ(home, computed.get());
+    utils::setenv("HOME", "");
+    ATF_REQUIRE(!utils::get_home());
 }
 
 ATF_TEST_CASE_WITHOUT_HEAD(get_home__missing);
@@ -86,11 +85,44 @@ ATF_TEST_CASE_BODY(get_home__missing)
     ATF_REQUIRE(!utils::get_home());
 }
 
-ATF_TEST_CASE_WITHOUT_HEAD(get_home__invalid);
-ATF_TEST_CASE_BODY(get_home__invalid)
+ATF_TEST_CASE_WITHOUT_HEAD(get_home__nonexistent);
+ATF_TEST_CASE_BODY(get_home__nonexistent)
 {
-    utils::setenv("HOME", "");
+    utils::setenv("HOME", "missing");
     ATF_REQUIRE(!utils::get_home());
+}
+
+ATF_TEST_CASE_WITHOUT_HEAD(get_home__not_directory);
+ATF_TEST_CASE_BODY(get_home__not_directory)
+{
+    atf::utils::create_file("file", "");
+
+    utils::setenv("HOME", "file");
+    ATF_REQUIRE(!utils::get_home());
+
+    utils::setenv("HOME", "file/subdir");
+    ATF_REQUIRE(!utils::get_home());
+}
+
+ATF_TEST_CASE_WITHOUT_HEAD(get_home__ok);
+ATF_TEST_CASE_BODY(get_home__ok)
+{
+    const fs::path home = fs::current_path();
+    utils::setenv("HOME", home.str());
+    const auto computed = utils::get_home();
+    ATF_REQUIRE(computed);
+    ATF_REQUIRE_EQ(home, *computed);
+}
+
+ATF_TEST_CASE_WITHOUT_HEAD(get_home__symlink);
+ATF_TEST_CASE_BODY(get_home__symlink)
+{
+    std::filesystem::create_directory_symlink(".", "home");
+    utils::setenv("HOME", "home");
+    const auto home = utils::get_home();
+
+    ATF_REQUIRE(home);
+    ATF_REQUIRE_EQ(fs::path("home"), *home);
 }
 
 ATF_TEST_CASE_WITHOUT_HEAD(setenv);
@@ -123,9 +155,12 @@ ATF_INIT_TEST_CASES(tcs)
 
     ATF_ADD_TEST_CASE(tcs, getenv_with_default);
 
-    ATF_ADD_TEST_CASE(tcs, get_home__ok);
+    ATF_ADD_TEST_CASE(tcs, get_home__empty);
     ATF_ADD_TEST_CASE(tcs, get_home__missing);
-    ATF_ADD_TEST_CASE(tcs, get_home__invalid);
+    ATF_ADD_TEST_CASE(tcs, get_home__nonexistent);
+    ATF_ADD_TEST_CASE(tcs, get_home__not_directory);
+    ATF_ADD_TEST_CASE(tcs, get_home__ok);
+    ATF_ADD_TEST_CASE(tcs, get_home__symlink);
 
     ATF_ADD_TEST_CASE(tcs, setenv);
 
