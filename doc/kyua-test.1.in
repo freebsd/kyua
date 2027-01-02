@@ -75,6 +75,8 @@ __include__ results-files.mdoc
 __include__ test-filters.mdoc
 .Ss Test isolation
 __include__ test-isolation.mdoc
+.Ss Core files and stack traces
+__include__ core-files.mdoc
 .Sh EXIT STATUS
 The
 .Nm

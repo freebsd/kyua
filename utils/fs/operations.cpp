@@ -38,6 +38,7 @@ extern "C" {
 #include "utils/fs/path.hpp"
 #include "utils/logging/macros.hpp"
 #include "utils/optional.ipp"
+#include "utils/platform.hpp"
 #include "utils/sanity.hpp"
 #include "utils/units.hpp"
 
@@ -47,30 +48,6 @@ namespace units = utils::units;
 using utils::optional;
 
 namespace {
-
-/// Operating systems recognized by the code below.
-enum os_type {
-    os_unsupported = 0,
-    os_freebsd,
-    os_linux,
-    os_netbsd,
-    os_sunos,
-};
-
-/// The current operating system.
-static enum os_type current_os =
-#if defined(__FreeBSD__)
-    os_freebsd
-#elif defined(__linux__)
-    os_linux
-#elif defined(__NetBSD__)
-    os_netbsd
-#elif defined(__SunOS__)
-    os_sunos
-#else
-    os_unsupported
-#endif
-    ;
 
 /// Error code returned by subprocess to indicate a controlled failure.
 const int exit_known_error = 123;
@@ -90,8 +67,9 @@ run_mount_tmpfs(const fs::path& mount_point, const uint64_t size)
     std::string size_arg;
 
     std::size_t last = 0;
-    switch (current_os) {
-    case os_freebsd:
+    switch (utils::current_os) {
+    case utils::operating_system::os_freebsd:
+    case utils::operating_system::os_linux:
         mount_args[last++] = "mount";
         mount_args[last++] = "-ttmpfs";
         if (size > 0) {
@@ -102,18 +80,7 @@ run_mount_tmpfs(const fs::path& mount_point, const uint64_t size)
         mount_args[last++] = mount_point.c_str();
         break;
 
-    case os_linux:
-        mount_args[last++] = "mount";
-        mount_args[last++] = "-ttmpfs";
-        if (size > 0) {
-            size_arg = F("-osize=%s") % size;
-            mount_args[last++] = size_arg.c_str();
-        }
-        mount_args[last++] = "tmpfs";
-        mount_args[last++] = mount_point.c_str();
-        break;
-
-    case os_netbsd:
+    case utils::operating_system::os_netbsd:
         mount_args[last++] = "mount";
         mount_args[last++] = "-ttmpfs";
         if (size > 0) {
@@ -124,7 +91,7 @@ run_mount_tmpfs(const fs::path& mount_point, const uint64_t size)
         mount_args[last++] = mount_point.c_str();
         break;
 
-    case os_sunos:
+    case utils::operating_system::os_sunos:
         mount_args[last++] = "mount";
         mount_args[last++] = "-Ftmpfs";
         if (size > 0) {
